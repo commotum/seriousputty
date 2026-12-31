@@ -1,0 +1,2151 @@
+{
+  "version": 2,
+  "bindings": [
+    {
+      "id": "page-loading-progress-counter",
+      "type": "demo",
+      "demo": "loader",
+      "preset": "progress",
+      "families": []
+    },
+    {
+      "id": "main-site-shell-root",
+      "type": "demo",
+      "demo": "site-shell",
+      "preset": "complete",
+      "families": [
+        "blocks/backdrop_theme"
+      ]
+    },
+    {
+      "id": "12-column-site-grid-container",
+      "type": "page",
+      "families": [],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--hero_extended > .ll-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "fixed-bottom-sticky-utility-bar",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "complete",
+      "families": []
+    },
+    {
+      "id": "sticky-bar-full-screen-positioning-wrapper",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "wrapper",
+      "families": []
+    },
+    {
+      "id": "sticky-language-switch-group",
+      "type": "demo",
+      "demo": "language",
+      "preset": "group",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "dutch-language-toggle",
+      "type": "demo",
+      "demo": "language",
+      "preset": "dutch",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "english-language-toggle",
+      "type": "demo",
+      "demo": "language",
+      "preset": "english",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "sticky-actions-label",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "actions-label",
+      "families": []
+    },
+    {
+      "id": "sticky-action-button-item",
+      "type": "demo",
+      "demo": "sticky-bar",
+      "preset": "action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "sticky-tag-chip-item",
+      "type": "page",
+      "families": [],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--case_highlighted .ll-part--tag-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "centered-floating-navigation-menu",
+      "type": "demo",
+      "demo": "menu",
+      "preset": "open",
+      "families": []
+    },
+    {
+      "id": "menu-open-trigger",
+      "type": "demo",
+      "demo": "menu-control",
+      "preset": "trigger",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "menu-close-minimize-control",
+      "type": "demo",
+      "demo": "menu-control",
+      "preset": "close",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "primary-navigation-link-list",
+      "type": "demo",
+      "demo": "menu",
+      "preset": "navigation",
+      "families": []
+    },
+    {
+      "id": "social-links-cluster",
+      "type": "demo",
+      "demo": "menu",
+      "preset": "social-links",
+      "families": []
+    },
+    {
+      "id": "desktop-mobile-language-selector",
+      "type": "demo",
+      "demo": "language",
+      "preset": "responsive",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "pitchdeck-trigger",
+      "type": "demo",
+      "demo": "pitchdeck-control",
+      "preset": "trigger",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "pitchdeck-overlay-panel",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "overlay",
+      "families": []
+    },
+    {
+      "id": "pitchdeck-close-minimize-control",
+      "type": "demo",
+      "demo": "pitchdeck-control",
+      "preset": "close",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "pitchdeck-split-media-layout",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "split-media",
+      "families": []
+    },
+    {
+      "id": "pitchdeck-multi-list-layout",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "multi-list",
+      "families": []
+    },
+    {
+      "id": "pitchdeck-image-grid-layout",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "image-grid",
+      "families": []
+    },
+    {
+      "id": "this-is-us-video-overlay",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "overlay",
+      "families": [
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "video-play-pause-control",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "play-pause",
+      "families": [
+        "parts/buttons/button",
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "video-elapsed-time-readout",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "elapsed",
+      "families": [
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "video-duration-readout",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "duration",
+      "families": [
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "video-mute-unmute-control",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "mute",
+      "families": [
+        "parts/buttons/button",
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "video-close-minimize-control",
+      "type": "demo",
+      "demo": "video-player",
+      "preset": "close",
+      "families": [
+        "parts/buttons/button",
+        "blocks/video/autoplay"
+      ]
+    },
+    {
+      "id": "project-brief-modal",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "modal",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "multi-step-project-brief-form",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "step-one",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "project-type-selector-group",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "project-types",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "project-type-option",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "project-type-option",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "name-input",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "name-input",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "email-input",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "email-input",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "optional-company-input",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "company-input",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "project-details-textarea",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "details-textarea",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "cancel-action",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "cancel-action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "next-step-action",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "next-action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "form-submit-get-in-touch-action",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "submit-action",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "form-success-state",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "success",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "form-error-state",
+      "type": "demo",
+      "demo": "brief-form",
+      "preset": "error",
+      "families": [
+        "parts/buttons/button"
+      ]
+    },
+    {
+      "id": "start-a-project-cta",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "schedule-a-call-cta",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 1
+    },
+    {
+      "id": "get-in-touch-cta",
+      "type": "page",
+      "families": [
+        "parts/buttons/button",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-buttons-container a[href='#form']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "contact-person-phone-chip",
+      "type": "source",
+      "family": "blocks/contact_card",
+      "families": [
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "global-footer-contact-cta",
+      "type": "page",
+      "families": [
+        "blocks/contact_card",
+        "blocks/footer"
+      ],
+      "sourceFile": "work.html",
+      "selector": "footer.ll-block--footer a[href='#form']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "responsive-visibility-variant",
+      "type": "page",
+      "families": [],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--case_highlighted [class~='-lg:hidden']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "animated-four-layer-button-link-label",
+      "type": "page",
+      "families": [
+        "parts/buttons/button",
+        "parts/mono_text_reveal"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-buttons-container a[href='#form']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "plus-minus-open-close-affordance",
+      "type": "page",
+      "families": [
+        "parts/buttons/button"
+      ],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--awards .js-mobile-toggle-button",
+      "selectorOccurrence": 0,
+      "viewport": "mobile"
+    },
+    {
+      "id": "home-hero",
+      "type": "source",
+      "family": "sections/hero_extended",
+      "families": [
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "hero-eyebrow-label",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal",
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "hero-headline",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "hero-body-copy",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "sections/hero_extended",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 1
+    },
+    {
+      "id": "hero-brand-video-media",
+      "type": "source",
+      "family": "sections/hero_extended",
+      "families": [
+        "sections/hero_extended",
+        "blocks/video/autoplay",
+        "parts/webgl_video",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "video",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "featured-work-section",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "section-label-eyebrow",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 1
+    },
+    {
+      "id": "featured-work-list-grid",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-cases-list",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "work-project-card",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "project-title",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "parts/text_reveal",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--case-item-title .ll-heading-6",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "project-category-tag-group",
+      "type": "page",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--case_highlighted .ll-block--case-item-title .flex.flex-wrap",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "project-tag-chip",
+      "type": "page",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--case_highlighted .ll-part--tag-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "view-hover-affordance",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-view-hover",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "view-case-link",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a.js-zoom-button[href^=\"/cases/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "external-project-site-link",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a.js-zoom-button[target=\"_blank\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "project-summary",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "parts/text_reveal",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-description",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "project-media-gallery-stream",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted",
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-content-slider",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "image-media-tile",
+      "type": "source",
+      "family": "parts/img",
+      "families": [
+        "parts/img",
+        "parts/webgl_image",
+        "blocks/case_highlighted",
+        "blocks/case_item",
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "video-media-tile",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/video/autoplay",
+        "parts/webgl_video",
+        "blocks/case_highlighted",
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "video",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "view-more-work-link",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a[href=\"/work/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "what-we-do-section",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "service-tab-strip",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--services .w-full.flex.flex-wrap",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-tab-button",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--services [data-component='parts/buttons/button']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-detail-panel",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--service-card",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-capability-list",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--service-column",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "capability-item",
+      "type": "source",
+      "family": "sections/services",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-block--service-column .mt-8 > div",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "call-us-contact-teaser",
+      "type": "source",
+      "family": "blocks/contact_card",
+      "families": [
+        "blocks/contact_card"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "happy-clients-section",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "client-logo-marquee",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "client-logo-item",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".ll-logo-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "awards-talk-media-module",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_video",
+        "blocks/video/autoplay"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 4,
+      "selector": ".js-sticky-item-showreel",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "culture-teaser",
+      "type": "page",
+      "families": [],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--culture",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "culture-teaser-media",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_image"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 4,
+      "selector": "img.ll-part--webgl-image",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "our-culture-link",
+      "type": "page",
+      "families": [],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--culture [data-component='parts/buttons/button']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "brief-us-cta",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": "a[href=\"#form\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "home-footer-contact-intro",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "embedded-about-section-navigator",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "thumbnail-rail",
+      "families": []
+    },
+    {
+      "id": "in-page-section-thumbnail-nav-item",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "thumbnail-item",
+      "families": []
+    },
+    {
+      "id": "work-archive-hero",
+      "type": "page",
+      "families": [],
+      "sourceFile": "work.html",
+      "selector": ".ll-section--hero_basic",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "work-archive-eyebrow",
+      "type": "page",
+      "families": [],
+      "sourceFile": "work.html",
+      "selector": ".ll-section--hero_basic .ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "work-archive-heading",
+      "type": "page",
+      "families": [],
+      "sourceFile": "work.html",
+      "selector": ".ll-section--hero_basic h1",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "work-listing-sequence",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "blocks/case_item"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 1,
+      "selector": ".js-cases-list",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "repeated-work-card",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0
+    },
+    {
+      "id": "work-archive-footer-cta",
+      "type": "source",
+      "family": "blocks/footer",
+      "families": [
+        "blocks/footer"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0
+    },
+    {
+      "id": "case-page-shell",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--jack-and-ai.html",
+      "selector": ".ll-section--hero_case",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "back-to-work-control",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--jack-and-ai.html",
+      "selector": ".ll-section--hero_case a[href='/work/']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "case-title-hero",
+      "type": "page",
+      "families": [
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "cases--moov.html",
+      "selector": ".ll-section--hero_case",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "case-category-tag-group",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--jack-and-ai.html",
+      "selector": ".ll-section--hero_case [class~='gap-x-0.5']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "case-intro-description",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--jack-and-ai.html",
+      "selector": ".ll-section--case_detail p.ll-body-rg",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "external-project-site-cta",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--jack-and-ai.html",
+      "selector": ".ll-section--hero_case a[target='_blank']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "credits-block",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--moov.html",
+      "selector": ".ll-section--case_detail .flex.flex-col.gap-y-6",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "credit-row",
+      "type": "page",
+      "families": [],
+      "sourceFile": "cases--moov.html",
+      "selector": ".ll-section--case_detail .js-award-list-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "case-media-stream",
+      "type": "page",
+      "families": [
+        "parts/webgl_video",
+        "blocks/mobile_gallery_images",
+        "parts/img",
+        "parts/webgl_image",
+        "sections/gallery"
+      ],
+      "sourceFile": "cases--moov.html",
+      "selector": ".ll-section--case_detail",
+      "selectorOccurrence": 0,
+      "state": "media-visible"
+    },
+    {
+      "id": "related-work-section",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0
+    },
+    {
+      "id": "related-project-card",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0
+    },
+    {
+      "id": "case-study-view-all-work-cta",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted"
+      ],
+      "sourceFile": "cases--moov.html",
+      "occurrence": 0,
+      "selector": "a[href=\"/work/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "case-footer-cta",
+      "type": "page",
+      "families": [
+        "blocks/contact_card",
+        "blocks/footer"
+      ],
+      "sourceFile": "cases--moov.html",
+      "selector": "footer.ll-block--footer a[href='#form']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "page-services--branding",
+      "type": "page",
+      "families": [
+        "sections/services",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": "#page",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-eyebrow",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-hero-title",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "sections/hero_extended",
+        "sections/services",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "service-attribute-tag-row",
+      "type": "page",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--hero_service [class~='gap-x-0.5']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-attribute-tag",
+      "type": "page",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--hero_service .ll-part--tag-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-introduction",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 1
+    },
+    {
+      "id": "service-hero-video-media",
+      "type": "source",
+      "family": "parts/webgl_video",
+      "families": [
+        "parts/webgl_video",
+        "sections/hero_extended",
+        "sections/services",
+        "blocks/backdrop_theme",
+        "parts/webgl_image"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "next-service-control",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "sections/hero_extended",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 1
+    },
+    {
+      "id": "editorial-explanation-block",
+      "type": "page",
+      "families": [
+        "blocks/backdrop_theme",
+        "blocks/testimonial_card",
+        "parts/text_reveal",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--usps > .ll-container > .ll-body-rg",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "staff-role-label",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/text_reveal",
+        "blocks/testimonial_card",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 2,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "staff-quote-expert-statement",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/text_reveal",
+        "blocks/testimonial_card",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 2,
+      "selector": ".ll-body-md",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "kpi-statistics-grid",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--usps div:has(> .min-h-10)",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "kpi-stat-item",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--usps .min-h-10",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "client-logo-strip",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-feature-tile-card",
+      "type": "page",
+      "families": [
+        "parts/webgl_image",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--dual_content .grid.grid-cols-2 > div",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-process-intro",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--process > .ll-container > .ll-body-lg",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "process-steps-container",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 5,
+      "selector": ".ll-block--stacking-cards",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "process-step",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "process-step-number",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-add-number",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "process-step-eyebrow",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "process-step-title",
+      "type": "source",
+      "family": "parts/text_reveal",
+      "families": [
+        "parts/text_reveal",
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 12
+    },
+    {
+      "id": "process-capability-list",
+      "type": "source",
+      "family": "blocks/process_item",
+      "families": [
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": ".ll-add-stackingCard",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "process-step-description",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/text_reveal",
+        "blocks/process_item",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 5,
+      "selector": "p.ll-body-rg",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "platform-technology-statement",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--split_content .ll-heading-2",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-related-work-section",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "service-project-card",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "blocks/case_highlighted",
+        "parts/webgl_image",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "services-common-view-all-work-cta",
+      "type": "source",
+      "family": "blocks/case_highlighted",
+      "families": [
+        "blocks/case_highlighted",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0,
+      "selector": "a[href=\"/work/\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "service-footer-contact-cta",
+      "type": "page",
+      "families": [
+        "blocks/contact_card",
+        "blocks/footer",
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": "footer.ll-block--footer a[href='#form']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "branding-outcome-metrics-variant",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--usps div:has(> .min-h-10)",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "website-performance-metrics-variant",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--websites.html",
+      "selector": ".ll-section--usps div:has(> .min-h-10)",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "marketing-growth-metrics-variant",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--marketing.html",
+      "selector": ".ll-section--usps div:has(> .min-h-10)",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "ecommerce-feature-pair-award-winning-mobile-first",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--ecommerce.html",
+      "selector": ".ll-section--dual_content [class~='grid-cols-2']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "ecommerce-four-stage-process",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--ecommerce.html",
+      "selector": ".ll-section--process",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "shopify-platform-statement",
+      "type": "page",
+      "families": [
+        "sections/services"
+      ],
+      "sourceFile": "services--ecommerce.html",
+      "selector": ".ll-section--split_content .ll-heading-2",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "about-page-hero",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--hero_extended",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "all-in-or-nothing-headline",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--hero_extended h1",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "about-pitchdeck-preview",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": ".replica-source-sticky-stack .js-sticky-item-pitchdeck",
+      "selectorOccurrence": 0,
+      "state": "expanded"
+    },
+    {
+      "id": "awwwards-talk-video",
+      "type": "source",
+      "family": "blocks/backdrop_theme",
+      "families": [
+        "blocks/backdrop_theme",
+        "parts/webgl_video",
+        "blocks/video/autoplay"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 1,
+      "selector": ".js-sticky-item-showreel",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "culture-attribute-row-team-culture-momentum",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--introduction_about [class~='gap-x-0.5']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "culture-narrative",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--introduction_about .ll-heading-2",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "culture-image-gallery",
+      "type": "page",
+      "families": [
+        "parts/webgl_image",
+        "sections/gallery"
+      ],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--gallery",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "explore-our-culture-label-link",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--introduction_about div:has(> .ll-part--label):has(.ll-part--webgl-image)",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "core-values-section",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "core-value-card",
+      "type": "page",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--values .js-stacking-card",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "core-value-index-label",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-part--label",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "core-value-headline",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-heading-1",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "core-value-description",
+      "type": "source",
+      "family": "blocks/stacking_cards",
+      "families": [
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".ll-add-stackingCardDescription",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "belief-manifesto-section",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "belief",
+      "families": [
+        "blocks/stacking_cards"
+      ]
+    },
+    {
+      "id": "work-showcase-statement",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "work",
+      "families": [
+        "blocks/stacking_cards"
+      ]
+    },
+    {
+      "id": "awards-section",
+      "type": "source",
+      "family": "sections/awards",
+      "families": [
+        "sections/awards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "awards-table",
+      "type": "source",
+      "family": "sections/awards",
+      "families": [
+        "sections/awards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-content",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "award-row",
+      "type": "source",
+      "family": "sections/awards",
+      "families": [
+        "sections/awards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-award-list-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "clients-section",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "clients",
+      "families": [
+        "sections/logos"
+      ]
+    },
+    {
+      "id": "client-logo-grid-marquee",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "client-marquee",
+      "families": [
+        "sections/logos"
+      ]
+    },
+    {
+      "id": "lets-talk-contact-section",
+      "type": "page",
+      "families": [],
+      "sourceFile": "about-us.html",
+      "selector": "footer.ll-block--footer",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "in-page-section-thumbnail-rail",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "thumbnail-rail",
+      "families": []
+    },
+    {
+      "id": "section-thumbnail-item",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "thumbnail-item",
+      "families": []
+    },
+    {
+      "id": "team-roster-section",
+      "type": "source",
+      "family": "sections/team",
+      "families": [
+        "sections/team",
+        "blocks/team_member_list"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "team-member-card",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "team-member-portrait-video-media",
+      "type": "page",
+      "families": [
+        "parts/img",
+        "parts/webgl_image",
+        "parts/webgl_video",
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--team .js-member-item",
+      "selectorOccurrence": 0,
+      "state": "hover"
+    },
+    {
+      "id": "team-member-name",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item .js-text-reveal",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "team-member-role-label",
+      "type": "source",
+      "family": "blocks/team_member_list",
+      "families": [
+        "blocks/team_member_list",
+        "sections/team"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0,
+      "selector": ".js-member-item .js-role",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "contact-page-hero",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "postal-address-block",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-contact-description",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "phone-link",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-phone",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "email-link",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-email",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "contact-action-group",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-buttons-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "social-follow-section",
+      "type": "page",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact div:has(> .ll-part--label .js-follow-us-label):has(.js-socials-link)",
+      "selectorOccurrence": 0,
+      "viewport": "mobile"
+    },
+    {
+      "id": "instagram-link",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": "a.js-socials-link[href*=\"instagram\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "linkedin-link",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": "a.js-socials-link[href*=\"linkedin\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "project-brief-form-trigger",
+      "type": "source",
+      "family": "sections/contact",
+      "families": [
+        "sections/contact",
+        "blocks/contact_card"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0,
+      "selector": ".js-buttons-container a[href=\"#form\"]",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "contact-footer-closing-line",
+      "type": "page",
+      "families": [
+        "blocks/contact_card",
+        "blocks/footer",
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact div:has(> .js-get-in-touch-label):has(.js-buttons-container)",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "join-in-our-dna-interactive-module",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-sticky-video-room",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "activate-camera-control",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-video-room-toggle-button",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "camera-preview-video-surface",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-sticky-video-room [data-component='blocks/video/autoplay']",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "back-to-contact-control",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-contact-revert-container",
+      "selectorOccurrence": 0,
+      "state": "visible"
+    },
+    {
+      "id": "grid-settings-panel",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-settings-container",
+      "selectorOccurrence": 0,
+      "state": "expanded"
+    },
+    {
+      "id": "grid-settings-input-control",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-settings-container .mt-5.relative",
+      "selectorOccurrence": 0,
+      "state": "expanded"
+    },
+    {
+      "id": "dark-light-appearance-toggle",
+      "type": "page",
+      "families": [
+        "sections/contact"
+      ],
+      "sourceFile": "contact.html",
+      "selector": ".ll-section--contact .js-settings-container [class~='grid-cols-2']",
+      "selectorOccurrence": 0,
+      "state": "expanded"
+    },
+    {
+      "id": "english-locale-variant",
+      "type": "demo",
+      "demo": "language",
+      "preset": "english",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "dutch-locale-variant",
+      "type": "demo",
+      "demo": "language",
+      "preset": "dutch",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "language-toggle-active-state",
+      "type": "demo",
+      "demo": "language",
+      "preset": "active",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "translated-content-variant",
+      "type": "demo",
+      "demo": "language",
+      "preset": "translated",
+      "families": [
+        "parts/lang_switch"
+      ]
+    },
+    {
+      "id": "responsive-image",
+      "type": "page",
+      "families": [
+        "parts/img",
+        "parts/webgl_image",
+        "blocks/mobile_gallery_images"
+      ],
+      "sourceFile": "about-us.html",
+      "selector": ".ll-section--introduction_about img.ll-part--webgl-image",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "inline-autoplay-video",
+      "type": "source",
+      "family": "parts/webgl_video",
+      "families": [
+        "parts/webgl_video",
+        "blocks/video/autoplay",
+        "blocks/mobile_gallery_images"
+      ],
+      "sourceFile": "services--branding.html",
+      "occurrence": 0
+    },
+    {
+      "id": "media-grid",
+      "type": "source",
+      "family": "blocks/mobile_gallery_images",
+      "families": [
+        "blocks/mobile_gallery_images",
+        "sections/gallery"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "split-media-text-layout",
+      "type": "source",
+      "family": "sections/gallery",
+      "families": [
+        "sections/gallery"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "multi-column-list",
+      "type": "demo",
+      "demo": "pitchdeck",
+      "preset": "multi-list",
+      "families": []
+    },
+    {
+      "id": "horizontal-logo-marquee",
+      "type": "source",
+      "family": "sections/logos",
+      "families": [
+        "sections/logos"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0,
+      "selector": ".js-marquee-container",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "repeating-card-list",
+      "type": "page",
+      "families": [
+        "blocks/case_item",
+        "blocks/stacking_cards",
+        "blocks/testimonial_card"
+      ],
+      "sourceFile": "work.html",
+      "selector": ".ll-section--case_overview .js-cases-list",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "eyebrow-bracket-label",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 0
+    },
+    {
+      "id": "animated-layered-text-link-button",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "parts/text_reveal"
+      ],
+      "sourceFile": "contact.html",
+      "occurrence": 0
+    },
+    {
+      "id": "plus-minus-disclosure-affordance",
+      "type": "source",
+      "family": "parts/buttons/button",
+      "families": [
+        "parts/buttons/button",
+        "blocks/stacking_cards"
+      ],
+      "sourceFile": "about-us.html",
+      "occurrence": 0
+    },
+    {
+      "id": "parenthesized-plus-view-affordance",
+      "type": "source",
+      "family": "blocks/case_item",
+      "families": [
+        "blocks/case_item",
+        "parts/buttons/button"
+      ],
+      "sourceFile": "work.html",
+      "occurrence": 0,
+      "selector": ".js-view-hover",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "tag-chip",
+      "type": "page",
+      "families": [],
+      "sourceFile": "home.html",
+      "selector": ".ll-section--case_highlighted .ll-part--tag-item",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "kpi-numeric-value",
+      "type": "page",
+      "families": [],
+      "sourceFile": "services--branding.html",
+      "selector": ".ll-section--usps .min-h-10 .ll-add-tag",
+      "selectorOccurrence": 0
+    },
+    {
+      "id": "section-divider-anchor-label",
+      "type": "source",
+      "family": "parts/mono_text_reveal",
+      "families": [
+        "parts/mono_text_reveal",
+        "blocks/backdrop_theme"
+      ],
+      "sourceFile": "home.html",
+      "occurrence": 1
+    }
+  ]
+}
