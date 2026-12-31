@@ -92,8 +92,8 @@
 .b-track :focus-visible, .b-track > :focus-visible { outline-offset: -2px; }
 .b-scroll { display: flex; align-items: center; justify-content: end; gap: .25rem; margin-top: .4rem; }
 .b-scroll button { padding-inline: .375rem; font-size: 1.25rem; }
-.b-track .b-option, .b-track .b-schedule {
-  background: var(--paper); color: var(--ink);
+.b-track :is(.b-option, .b-schedule, .b-picker, .b-shape-card) {
+  background: var(--replica-black); color: var(--paper);
 }
 .b-face, .b-sample, .b-slot {
   display: grid; place-items: center;
@@ -117,7 +117,6 @@
 /* The work filter's single-choice tags, stacked inside a slot. */
 .b-track .b-picker {
   display: grid; place-items: center; isolation: isolate;
-  background: var(--replica-black); color: var(--paper);
 }
 .b-picks {
   display: grid; gap: .125rem;
@@ -129,8 +128,8 @@
   border-radius: .25rem; background: transparent;
   font-size: min(.625rem, 12px); transition: color .18s, background-color .18s;
 }
-.b-pick:enabled:hover { background: rgb(var(--offWhite) / .24); }
-.b-pick[aria-pressed=true]:enabled { background: var(--paper); color: var(--replica-black); }
+:is(.b-pick, .b-mode):enabled:hover { background: rgb(var(--offWhite) / .24); }
+:is(.b-pick, .b-mode)[aria-pressed=true]:enabled { background: var(--paper); color: var(--replica-black); }
 .b-picker .b-pick:focus-visible { outline: 1px solid var(--paper); outline-offset: -1px; }
 .b-picker .b-remove { width: min(18%, 2rem); height: min(18%, 2rem); }
 .b-boundary-card svg { width: 89%; margin-bottom: .5em; }
@@ -139,15 +138,15 @@
   --size: min(1.5rem, 26px);
   min-width: var(--size); height: var(--size); max-width: 48%;
   padding: 0 .5em; border: 0; border-radius: 0;
-  color: var(--paper); background: var(--ink); text-align: center;
+  color: var(--ink); background: var(--paper); text-align: center;
   font-size: min(.625rem, 12px); font-variant-numeric: tabular-nums;
 }
 input.b-value { field-sizing: content; }
-.b-constant .b-value:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
-.b-value::placeholder { color: var(--quiet); }
+.b-constant .b-value:focus-visible { outline: 1px solid var(--paper); outline-offset: 2px; }
+.b-value::placeholder { color: rgb(0 0 0 / .65); }
 .b-error {
   position: absolute; inset: 20% 10% 24%; display: grid; place-items: center;
-  text-align: center; pointer-events: none; background: var(--paper);
+  text-align: center; pointer-events: none;
 }
 .b-boundary-card:has(.b-error) svg { visibility: hidden; }
 .b-rank .b-number, .b-rank .b-face svg {
@@ -191,31 +190,28 @@ input.b-value { field-sizing: content; }
   align-items: center; gap: .375rem;
 }
 .b-axis { text-align: center; }
-.b-schedule-head button { color: rgb(0 0 0 / .64); text-transform: uppercase; }
+.b-schedule-head button { color: var(--quiet); text-transform: uppercase; }
 .b-schedule-head button:enabled:hover { text-decoration: underline; }
 .b-axes { margin-block: auto; display: grid; gap: .5rem; }
 .b-axis-line > span { min-width: 1em; }
 .b-axis input {
-  color: var(--ink); background: none; border: 0; border-bottom: 1px solid rgb(0 0 0 / .3);
+  color: inherit; background: none; border: 0; border-bottom: 1px solid rgb(var(--offWhite) / .3);
   border-radius: 0; padding: .25rem 0; width: 100%; min-width: 0;
   text-align: center;
 }
-.b-axis input:focus-visible { outline: none; border-bottom-color: var(--ink); }
-.b-axis input::placeholder { color: rgb(0 0 0 / .45); }
-.b-mode { text-transform: uppercase; }
+.b-axis input:focus-visible { outline: none; border-bottom-color: currentColor; }
+.b-axis input::placeholder { color: rgb(var(--offWhite) / .5); }
+.b-schedule .b-mode { text-transform: uppercase; background: transparent; }
 .b-bounds { display: flex; min-width: 0; gap: .5rem; }
 .b-bounds label { flex: 1; min-width: 0; text-align: center; }
 .b-links { gap: 2px; }
 .b-links:empty { display: none; }
 .b-mode svg { width: .875rem; margin-inline: .25rem; }
-.b-schedule .b-mode[aria-pressed=true] { background: var(--ink); color: var(--paper); }
-.b-schedule .b-mode { color: var(--ink); background: rgb(0 0 0 / .09); }
-.b-schedule .b-mode:hover { background: rgb(0 0 0 / .18); }
 .b-append, .b-size-error { display: block; margin: .4rem auto 0; }
 .b-inspect { margin-top: .875rem; --strip: var(--small); }
 .b-inspect > .b-tag { margin-bottom: .5rem; }
 .b-gallery .b-shape-card {
-  position: relative; background: var(--ink); display: grid; place-items: center;
+  position: relative; display: grid; place-items: center;
 }
 .b-gallery .b-shape-card svg { width: 78%; height: 75%; margin-top: -1.4em; }
 .b-gallery .b-shape-card span { position: absolute; text-align: center; bottom: 1em; max-width: 95%; overflow-wrap: anywhere; }

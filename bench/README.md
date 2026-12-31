@@ -32,7 +32,7 @@ Reflect      C B | A B C D E | D C
 Symmetric    B A | A B C D E | E D
 ```
 
-**Reflect** skips the edge cell when mirroring. **Symmetric** repeats it once. **Edge** repeats it for every exterior read. Boundaries apply to spatial axes only.
+Thin vertical lines mark the mirror axes. **Reflect** mirrors through the center of each end cell, so the cell is skipped when copying outward. **Symmetric** mirrors at the outer edge of each end cell, so the cell repeats once. **Edge** repeats the end cell for every exterior read. Boundaries apply to spatial axes only.
 
 ## Export and implementation
 

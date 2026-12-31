@@ -59,6 +59,8 @@ function Flow({from, to, rise}: {from: number; to: number; rise: number}) {
 
 export function BoundaryDiagram({boundary, pending = false}: {boundary: Boundary; pending?: boolean}) {
   const sources = leftSources[boundary.policy];
+  // Reflect mirrors through the end cell. Symmetric mirrors half a cell farther out.
+  const mirrorX = boundary.policy === "reflect" ? 40 : boundary.policy === "symmetric" ? 50 : null;
   const value = !pending && boundary.policy === "constant" ? String(boundary.value) : "";
   return <svg viewBox="-90 -48 180 96" fill="currentColor" aria-hidden="true">
     {[0, 1, 2, 3, 4].map(i =>
@@ -68,6 +70,11 @@ export function BoundaryDiagram({boundary, pending = false}: {boundary: Boundary
       {Array.from({length:sources.length || 1}, (_, i) =>
         <rect key={i} x={side * (60 + i * 20) - 8} y="-8" width="16" height="16"
           fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.4 1.6" />)}
+      {mirrorX !== null && <g transform={`translate(${side * mirrorX} 0)`}>
+        {/* Cover the adjacent dashed edge before drawing the mirror axis. */}
+        <line y1="-18" y2="18" stroke="var(--replica-black)" strokeWidth="6.5" />
+        <line y1="-18" y2="18" stroke="currentColor" strokeWidth="1.2" />
+      </g>}
       {boundary.policy === "constant"
         ? <text x={side * 60} y="4" textAnchor="middle" fontFamily="Sometype"
             fontSize={value.length === 2 ? 10 : 13}>{value.length > 2 ? "c" : value}</text>
