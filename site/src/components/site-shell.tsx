@@ -251,16 +251,25 @@ export function CoreSiteShell({ children, pathname, preview = false, briefPrevie
 
   useEffect(() => {
     const shellOpen = menuOpen || overlay !== null;
+    const home = pathname === "/" || pathname === "/nl" || pathname === "/nl/";
     document.body.classList.toggle("overlay-open", shellOpen);
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && shellOpen && overlay !== "pitchdeck") close();
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (shellOpen) {
+        if (overlay !== "pitchdeck") close();
+        return;
+      }
+      if (!home || preview || document.fullscreenElement) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      window.location.assign("/library/");
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.classList.remove("overlay-open");
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [close, menuOpen, overlay]);
+  }, [close, menuOpen, overlay, pathname, preview]);
 
   useEffect(() => {
     document.documentElement.lang = dutch ? "nl-NL" : "en-US";

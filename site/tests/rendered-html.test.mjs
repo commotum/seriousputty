@@ -23,13 +23,13 @@ async function render(pathname = "/") {
   );
 }
 
-test("server-renders the Lama Lama replica shell", async () => {
+test("server-renders the Serious Putty home page", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>Creative digital agency — Lama Lama<\/title>/i);
+  assert.match(html, /<title>Serious Putty — A Commotum Project<\/title>/i);
   assert.match(html, /class="replica-shell is-dark"/);
   assert.match(html, /class="ll-header replica-header"/);
   assert.match(html, /class="replica-loader/);

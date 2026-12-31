@@ -209,8 +209,8 @@ html body {
 }
 
 .source-page [data-replica-text-split="measuring"] { text-wrap: pretty; }
-/* Let the headings fill each line as in the original. Keep the short
-   last words of the Home statement together on narrow screens. */
+.source-page h1[data-fit-lines][data-replica-text-split="measuring"] { text-wrap: nowrap; }
+
 .source-page :is(h2, .ll-heading-2)[data-replica-text-split="measuring"] {
   text-wrap: wrap;
 }

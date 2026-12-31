@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { HomePageTemplate } from "@/src/components/templates";
 
 export const metadata: Metadata = {
-  title: "Creative digital agency",
+  title: { absolute: "Serious Putty — A Commotum Project" },
   description:
-    "We craft brands, products and experiences that hit harder, work smarter and connect deeper.",
+    "The experiments we have at hand limit the questions we let ourselves ask. Serious Putty was built to inspire crazier questions and bring the tests to answer them within reach.",
 };
 
 export default function Home() {

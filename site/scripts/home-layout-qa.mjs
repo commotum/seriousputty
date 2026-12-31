@@ -33,12 +33,15 @@ async function check(frame, label, width, height) {
   }
   const state = await frame.evaluate(() => {
     const hero = document.querySelector(".ll-section--hero_extended");
-    const copy = hero.querySelector("p").getBoundingClientRect();
+    const supportingCopy = hero.querySelector("p");
+    const copy = supportingCopy.getBoundingClientRect();
     const title = hero.querySelector("h1");
     const lines = [...title.querySelectorAll(".replica-text-reveal-line")].map(line => line.textContent.trim());
     const stack = document.querySelector(".replica-source-sticky-stack .js-sticky-item")?.getBoundingClientRect();
     return {
       width: innerWidth, height: innerHeight, lines,
+      eyebrow: hero.querySelector(".ll-part--label .js-animation-target").dataset.replicaMonoOriginal,
+      paragraph: supportingCopy.textContent.trim(),
       gap: stack?.height ? copy.top - stack.bottom : null,
       fits: hero.scrollWidth <= innerWidth + 1 && title.scrollWidth <= title.clientWidth + 1,
     };
@@ -46,6 +49,11 @@ async function check(frame, label, width, height) {
   const description = label + " " + JSON.stringify(state);
   if (width) assert.deepEqual([state.width, state.height], [width, height], description);
   assert.ok(state.fits && state.lines.at(-1)?.includes(" "), description);
+  if (label !== "/nl/") {
+    assert.equal(state.eyebrow, "[ A COMMOTUM PROJECT ]");
+    assert.deepEqual(state.lines, ["SERIOUS PUTTY FOR", "SERIOUS EXPERIMENTS", "OUTSIDE THE BLACK BOX."], description);
+    assert.equal(state.paragraph, "The experiments we have at hand limit the questions we let ourselves ask. Serious Putty was built to inspire crazier questions and bring the tests to answer them within reach.");
+  }
   if (state.width >= 1000) {
     assert.equal(state.lines.length, 3, description);
     assert.ok(state.gap >= 12, description);
@@ -185,6 +193,22 @@ async function checkLandingScroll(frame, offset) {
   await frame.waitForSelector(".replica-bottom-rail.is-visible");
 }
 
+async function checkGalleryShortcut() {
+  const home = page.url();
+  await page.click(".replica-menu__topline-hit");
+  await page.waitForSelector(".replica-menu.is-open");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".replica-menu:not(.is-open)");
+  assert.equal(page.url(), home);
+
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+    page.keyboard.press("Escape"),
+  ]);
+  assert.equal(page.url(), new URL("/library/", base).href);
+  await page.waitForSelector(".ds-gallery-section .ds-card", { visible: true });
+}
+
 try {
   // This panel used to become a 1000 × 491 frame, with 81px of overlap.
   await visit("/library/?component=home-page", 1728, 850);
@@ -228,6 +252,7 @@ try {
     await visit(path, width, height);
     await page.waitForSelector('.ll-section--hero_extended h1[data-replica-text-split="ready"]');
     await checkLandingScroll(page.mainFrame(), offset);
+    if (width === 1440) await checkGalleryShortcut();
   }
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await visit("/", 390, 844);

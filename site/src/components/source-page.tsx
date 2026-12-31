@@ -164,8 +164,8 @@ export function SourcePage({
       const isPlainText = childNodes.every(
         (child) => child.nodeType === Node.TEXT_NODE,
       );
-      const isServiceHeroTitle = element.matches(
-        ".ll-section--hero_service h1.ll-display-rg",
+      const allowsHardBreaks = element.matches(
+        ".ll-section--hero_service h1.ll-display-rg, h1[data-fit-lines]",
       );
       const indentItem = element.querySelector<HTMLElement>(":scope > .js-indent-item");
       const isIndentedText = Boolean(
@@ -185,7 +185,7 @@ export function SourcePage({
       if (
         !isPlainText &&
         !isIndentedText &&
-        !(isServiceHeroTitle && isTextAndBreaks && hasHardBreak)
+        !(allowsHardBreaks && isTextAndBreaks && hasHardBreak)
       ) continue;
 
       const hardBreakSegments = !isPlainText
@@ -259,7 +259,10 @@ export function SourcePage({
       // measuring line positions. Numbered steps share their row with an index.
       if (element.matches(".ll-display-rg, .ll-heading-1")) {
         const available = Math.min(element.clientWidth, gridWidth);
-        const longest = Math.max(...measurementWords.map(word => word.getBoundingClientRect().width));
+        // For authored lines, fit the widest line as a unit before the reveal.
+        const longest = element.hasAttribute("data-fit-lines")
+          ? element.scrollWidth
+          : Math.max(...measurementWords.map(word => word.getBoundingClientRect().width));
         if (available > 0 && longest > available + 0.5) {
           source.originalSize ??= element.style.fontSize;
           const size = parseFloat(getComputedStyle(element).fontSize);
