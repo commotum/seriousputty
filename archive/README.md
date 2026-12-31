@@ -1,6 +1,6 @@
 # Serious Putty
 
-A local world browser for PE’s four active next-state datasets. Run `python main.py` from this repository and open <http://127.0.0.1:8080/>. Use `--port` to choose a different port. Playback requires only the checked-in files and a browser.
+A local world browser for PE’s four active next-state datasets. Run all commands in this guide from `archive/`. Start the browser with `python3 main.py` and open <http://127.0.0.1:8080/>. Use `--port` to choose a different port. Playback requires only the checked-in files and a browser.
 
 **Index** opens a grid of all 5,222 structured seeds. Every catalog instance has its own tile. The all-worlds grid interleaves the four datasets in their native order. Use the header menu to choose a single world, the size rail to choose a native shape, or the pattern filter to find all instances of a pattern.
 

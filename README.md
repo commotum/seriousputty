@@ -18,6 +18,6 @@ or [sections viewer](http://localhost:3000/library/sections/). Press Escape on t
 
 ## Archived dataset browser
 
-[Archive/](Archive/README.md) contains the original PE seed and trajectory browser,
+[archive/](archive/README.md) contains the original PE seed and trajectory browser,
 its data exports, tests and gliders. To explore it separately, run
-`python3 Archive/main.py` from the repository root and open [the browser](http://127.0.0.1:8080/).
+`python3 archive/main.py` from the repository root and open [the browser](http://127.0.0.1:8080/).
