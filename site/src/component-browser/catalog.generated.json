@@ -1,8 +1,8 @@
 {
   "version": 2,
   "inventorySource": [
-    "lamalama-component-inventory.md",
-    "lamalama-component-inventory.xlsx"
+    "inventory/lamalama-component-inventory.md",
+    "inventory/lamalama-component-inventory.xlsx"
   ],
   "inventoryCount": 204,
   "sourcePageFileCount": 45,

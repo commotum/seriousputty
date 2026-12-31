@@ -8,12 +8,8 @@ import { promisify } from "node:util";
 import { additionalExamples } from "../src/component-browser/specimens.ts";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const inventoryPath = path.resolve(projectRoot, "..", "lamalama-component-inventory.md");
-const inventoryWorkbookPath = path.resolve(
-  projectRoot,
-  "..",
-  "lamalama-component-inventory.xlsx",
-);
+const inventorySource = ["inventory/lamalama-component-inventory.md", "inventory/lamalama-component-inventory.xlsx"];
+const [inventoryPath, inventoryWorkbookPath] = inventorySource.map((file) => path.join(projectRoot, file));
 const catalogPath = path.join(
   projectRoot,
   "src",
@@ -249,6 +245,7 @@ test("component-browser catalog keeps all workbook data under semantic keys", ()
 
 test("component-browser catalog exactly mirrors the 204-entry written inventory", () => {
   assert.equal(catalog.version, 2);
+  assert.deepEqual(catalog.inventorySource, inventorySource);
   assert.doesNotMatch(catalogJson, /\b[A-Z]\d{2}\b/);
   assert.doesNotMatch(bindingsJson, /\b[A-Z]\d{2}\b/);
   assert.equal(catalog.inventoryCount, 204);

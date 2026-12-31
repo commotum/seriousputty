@@ -1,11 +1,11 @@
-# Lama Lama reusable site system
+# Serious Putty website
 
-A component-first React reconstruction of the public Lama Lama website. The implementation uses vinext/React, keeps page data separate from presentation, and includes a `/library/` route for reviewing reusable building blocks.
+The site, component gallery and sections viewer share a React design system adapted from the Lama Lama reconstruction. Run the commands below from `site/`.
 
 ## Run it
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npm run lint
@@ -95,7 +95,7 @@ The [public exports](src/components/index.ts) and [reference](src/component-brow
 - Give each React root a `data-ui` value equal to its Gallery name. Use [page-markup.tsx](src/components/page-markup.tsx) to bind archived content to the component while keeping its native elements, responsive branches and motion hooks. The shell and form components also render directly from JSX.
 - Keep section templates and local parts out of the public exports. Test an import with the same children shown in the [Playground](http://localhost:3000/library/). The [component checks](scripts/components-qa.mjs) visit live routes, overlays and form states to ensure every public type mounts.
 
-- [Inventory](http://localhost:3000/library/?view=inventory) and [Source families](http://localhost:3000/library/?view=source) use named specimen keys. Inventory uses the current type and level for each example. Reusable types share their content and behavior notes with the editors. The workbook supplies the original source records and capture locations. Run `npm run sync:component-browser` when the source inventory changes.
+- [Inventory](http://localhost:3000/library/?view=inventory) and [Source families](http://localhost:3000/library/?view=source) use named specimen keys. The [workbook](inventory/lamalama-component-inventory.xlsx) supplies the original records and capture locations. The generator checks their IDs against the [Markdown inventory](inventory/lamalama-component-inventory.md). After editing either file, run `npm run sync:component-browser`, then `npm test`. Both commands require `unzip`.
 - [Stories](src/component-browser/stories.ts) group editable examples. The [style catalog](src/component-browser/kitchen/styles.ts) assigns one representative per treatment and lists the other instances. The [binding map](src/component-browser/kitchen/bindings.ts) connects live section paths to those editors.
 - After changing a section’s parts, layout or supported states, run `LOCAL_BASE_URL=http://127.0.0.1:3000 npm run sync:library` against a running build. This updates [the hierarchy](src/component-browser/kitchen/parts.generated.json) and the reference. Edit [the type definitions](src/component-browser/kitchen/reference.ts) to change the description or family. Run `node scripts/library-reference.mjs` to refresh the documentation alone. Previews render the site directly.
 

@@ -6,9 +6,8 @@ import { promisify } from "node:util";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "..");
-const workspaceRoot = path.resolve(projectRoot, "..");
-const inventoryPath = path.join(workspaceRoot, "lamalama-component-inventory.md");
-const inventoryWorkbookPath = path.join(workspaceRoot, "lamalama-component-inventory.xlsx");
+const inventorySource = ["inventory/lamalama-component-inventory.md", "inventory/lamalama-component-inventory.xlsx"];
+const [inventoryPath, inventoryWorkbookPath] = inventorySource.map((file) => path.join(projectRoot, file));
 const sourceDirectory = path.join(projectRoot, "public", "source-pages");
 const outputDirectory = path.join(projectRoot, "src", "component-browser");
 const componentPattern = /data-component\s*=\s*(["'])([^"']+)\1/gi;
@@ -719,7 +718,7 @@ for (const family of familyEntries) family.inventoryIds.sort();
 
 const catalog = {
   version: 2,
-  inventorySource: ["lamalama-component-inventory.md", "lamalama-component-inventory.xlsx"],
+  inventorySource,
   inventoryCount: inventory.length,
   sourcePageFileCount: files.length,
   familyCount: familyEntries.length,
