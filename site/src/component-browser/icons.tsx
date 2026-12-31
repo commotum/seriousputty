@@ -1,15 +1,39 @@
-import { pixelIcons, pixelPath } from "@/src/data/pixel-icons";
+import { pixelIcons, pixelPath as headerPath } from "@/src/data/pixel-icons";
 
-type PixelName = keyof typeof pixelIcons;
+// Keep the 4×4 field fixed across phases. Each cell is one 2×2 logo block.
+function gliderPath(rows: string[]) {
+  return rows.map((row, y) => Array.from(row, (cell, x) =>
+    cell === "1" ? `M${2 + 2 * x} ${2 + 2 * y}h2v2h-2Z` : ""
+  ).join("")).join("");
+}
+
+const gliders = {
+  "glider 1": gliderPath(["0100", "0010", "1110", "0000"]),
+  "glider 2": gliderPath(["0000", "1010", "0110", "0100"]),
+  "glider 3": gliderPath(["0000", "0010", "1010", "0110"]),
+  "glider 4": gliderPath(["0000", "0100", "0011", "0110"]),
+};
+
+type PixelName = keyof typeof pixelIcons | keyof typeof gliders;
+export const pixelNames = Object.keys({ ...pixelIcons, ...gliders }) as PixelName[];
+
+function isGlider(name: PixelName): name is keyof typeof gliders {
+  return name in gliders;
+}
+
+function pixelPath(name: PixelName) {
+  return isGlider(name) ? gliders[name] : headerPath(name);
+}
 
 export function pixelSvg(name: PixelName, size: number) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" fill="currentColor"><path d="${pixelPath(name)}"/></svg>`;
+  const rendering = isGlider(name) ? ' shape-rendering="crispEdges"' : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" fill="currentColor"${rendering}><path d="${pixelPath(name)}"/></svg>`;
 }
 
 export function Pixel({ name = "logo", size = 28, frame = false }: { name?: PixelName; size?: number; frame?: boolean }) {
   return (
     <svg width={size} height={size} viewBox={name === "logo" && !frame ? "2 2 8 8" : "0 0 12 12"} fill="currentColor" aria-hidden="true">
-      <path d={pixelPath(name)} />
+      <path d={pixelPath(name)} shapeRendering={isGlider(name) ? "crispEdges" : undefined} />
     </svg>
   );
 }

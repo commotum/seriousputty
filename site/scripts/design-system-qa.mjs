@@ -465,7 +465,10 @@ async function foundations() {
       await click(".ds-segments button:nth-child(2)");
       assert.equal(await page.$$eval(".ds-grid-column", (rows) => rows.length), 6);
     } else if (key === "icons") {
-      assert.equal(await page.$$eval(".ds-pixel-grid svg[viewBox='0 0 12 12']", (items) => items.length), 6);
+      const icons = await page.$$eval(".ds-pixel-grid svg[viewBox='0 0 12 12']", (items) =>
+        items.map((svg) => svg.closest(".ds-swatch").querySelector("strong").textContent));
+      assert.deepEqual(icons, ["logo", "stars", "star", "smile", "checker", "heart",
+        "glider 1", "glider 2", "glider 3", "glider 4"]);
     } else {
       assert.equal(await page.$$eval(".ds-token-row", (rows) => rows.length), 74);
       await type(named("Search tokens"), "--spacing-md");

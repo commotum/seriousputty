@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { pixelIcons } from "@/src/data/pixel-icons";
 import type { PreviewTheme } from "./catalog";
-import { Icon, Pixel, type IconName, pixelSvg } from "./icons";
+import { Icon, Pixel, type IconName, pixelNames, pixelSvg } from "./icons";
 import { CopyButton, RangeField } from "./inspector";
 import { matches } from "./stories";
 import { accents, neutrals, palette, roles, round, themes, tokenCSS, tokenReference, typeClass, useTokens, type Token, type TokenSystem } from "./tokens";
@@ -220,7 +219,6 @@ function LayoutGrid({ width, tokens }: TokenSystem) {
 function Pixels() {
   const [size, setSize] = useState(84);
   const [background, setBackground] = useState("dark");
-  const names = Object.keys(pixelIcons) as (keyof typeof pixelIcons)[];
   return <>
     <Band title="Pixel icons" />
     <div className="ds-icon-options">
@@ -233,7 +231,7 @@ function Pixels() {
       </div>
     </div>
     <div className="ds-pixel-grid">
-      {names.map((name) => (
+      {pixelNames.map((name) => (
         <div className="ds-swatch" key={name}>
           <div className="ds-color-sample" style={{background: `rgb(var(--${background}))`,
             color: ["offBlack", "black", "dark"].includes(background) ? "rgb(var(--offWhite))" : "rgb(var(--offBlack))" }}>
