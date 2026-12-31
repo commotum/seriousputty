@@ -1,6 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
 import { type ComponentPropsWithRef, type ReactNode, Fragment, useEffect, useState } from "react";
 import { Icon, Text } from "./elements";
 
@@ -61,13 +60,11 @@ export function Button(input: ButtonProps | ({ as: "a" } & ComponentPropsWithRef
   return <button type={type} data-ui="Button" {...props} {...treatment({ variant, children, className })} />;
 }
 
-type LinkProps = Omit<ComponentPropsWithRef<"a">, "children"> & Treatment & { href: string; clientRoute?: boolean };
+type LinkProps = Omit<ComponentPropsWithRef<"a">, "children"> & Treatment & { href: string };
 
-export function Link({ clientRoute, variant, children, className, ...props }: LinkProps) {
+export function Link({ variant, children, className, ...props }: LinkProps) {
   const { children: content, ...label } = treatment({ variant, children, className });
-  return clientRoute
-    ? <NextLink prefetch={false} data-ui="Link" {...props} {...label}>{content}</NextLink>
-    : <a data-ui="Link" {...props} {...label}>{content}</a>;
+  return <a data-ui="Link" {...props} {...label}>{content}</a>;
 }
 
 type SwitchOption = { label: string; name: string; href: string };

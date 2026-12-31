@@ -87,6 +87,18 @@ async function checkLogo() {
     }, { timeout: 5000 }, [linkSize, linkSize, left, top, size, size]);
     console.log("Menu logo", width, density + "x", size, "CSS pixels");
   }
+
+  for (const [path, home, width] of [["/work/", "/", 1440], ["/nl/werk/", "/nl/", 390]]) {
+    await visit(path, width, 900);
+    await page.waitForSelector(".replica-pixel-logo", { visible: true });
+    await page.waitForSelector(".replica-loader", { hidden: true });
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 10000 }),
+      page.click(".replica-pixel-logo"),
+    ]);
+    assert.equal(page.url(), new URL(home, base).href);
+    await page.waitForSelector(".ll-section--hero_extended h1", { visible: true });
+  }
 }
 
 // A white film makes each column's opacity measurable, independent of playback.

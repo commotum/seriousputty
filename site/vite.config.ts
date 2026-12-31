@@ -45,6 +45,7 @@ export default defineConfig(async () => {
 
   return {
     server: {
+      fs: { allow: [".", "../bench"] },
       watch: {
         ignored: ["**/visual-qa/artifacts/**"],
         ...(isCodexSeatbeltSandbox

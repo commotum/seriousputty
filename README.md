@@ -3,6 +3,8 @@
 [site/](site/) contains the current website, component gallery and sections viewer.
 The [site guide](site/README.md) covers the design system, source inventory and tests.
 
+[bench/](bench/README.md) contains the Space editor for the ANKOS dataset builder.
+
 ## Run the site
 
 Use Node.js 22.13 or newer.
@@ -13,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the [home page](http://localhost:3000/), [component gallery](http://localhost:3000/library/)
+Open the [home page](http://localhost:3000/), [Bench](http://localhost:3000/bench/), [component gallery](http://localhost:3000/library/)
 or [sections viewer](http://localhost:3000/library/sections/). Press Escape on the home page to open the gallery.
 
 ## Archived dataset browser

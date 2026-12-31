@@ -88,10 +88,8 @@ function useSiteActions() {
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  // The component browser is a development/reference surface, not part of the
-  // public-site composition. Keeping it outside the shell also gives every
-  // specimen iframe a clean document boundary for fixed and global styles.
-  if (pathname.startsWith("/library")) return <>{children}</>;
+  // Bench and the library handle their own navigation and scrolling.
+  if (pathname.startsWith("/library") || pathname === "/bench" || pathname === "/bench/") return <>{children}</>;
 
   return <CoreSiteShell pathname={pathname}>{children}</CoreSiteShell>;
 }
@@ -644,7 +642,7 @@ export function MenuBar({ home, label, icon, open, onToggle }: MenuBarProps) {
   return (
     <div className="replica-menu__topline" data-ui="Menu Bar">
       <button className="replica-menu__topline-hit" {...trigger} type="button" tabIndex={-1} aria-hidden="true" />
-      <Link ref={homeLink} clientRoute className="replica-pixel-logo" href={home} aria-label="Go to Lama Lama homepage">
+      <Link ref={homeLink} className="replica-pixel-logo" href={home} aria-label="Home">
         <Icon as="svg" width="100%" height="100%" viewBox={`0 0 ${grid} ${grid}`} fill="currentColor">
           <path d={pixelPath(icon)} />
         </Icon>
