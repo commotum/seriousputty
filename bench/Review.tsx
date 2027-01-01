@@ -1,17 +1,17 @@
-import { useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { Plan, Rank, Shapes } from "./space";
 import { boundaryLabel, includedShapes, scaleOf, shapeKey } from "./space";
 import { BoundaryDiagram, boundaryMeaning, Shape } from "./Figures";
 
-const pageSize = 24;
+const batchSize = 24;
 
-function pageRows(fields: Shapes[], page: number) {
+function rowsAt(fields: Shapes[], offset: number) {
   const rows: { field: Shapes; shape: number[] }[] = [];
-  let skip = page * pageSize;
+  let skip = offset;
   for (const field of fields) {
     if (skip >= field.count) { skip -= field.count; continue; }
-    for (const shape of includedShapes(field, skip, pageSize - rows.length)) rows.push({field, shape});
-    if (rows.length === pageSize) break;
+    for (const shape of includedShapes(field, skip, batchSize - rows.length)) rows.push({field, shape});
+    if (rows.length === batchSize) break;
     skip = 0;
   }
   return rows;
@@ -20,27 +20,39 @@ function pageRows(fields: Shapes[], page: number) {
 export function Review({plan, download}: {plan: Plan; download: () => void}) {
   const [filter, setRank] = useState<Rank | null>(null);
   const rank = plan.fields.some(f => f.rank === filter) ? filter : null;
-  const [page, setPage] = useState(0);
-  const fields = plan.fields.filter(f => rank === null || rank === f.rank);
-  const total = fields.reduce((n, f) => n + f.count, 0);
-  const index = Math.max(0,Math.min(page, Math.ceil(total / pageSize) - 1));
+  const [batches, setBatches] = useState(1);
+  const end = useRef<HTMLDivElement>(null);
+  const total = plan.fields.reduce((n, f) => n + (rank === null || f.rank === rank ? f.count : 0), 0);
+  const more = batches * batchSize < total;
+  useEffect(() => {
+    const marker = end.current;
+    if (!marker) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setBatches(batches + 1);
+    }, {root: marker.closest(".b-page"), rootMargin: "600px 0px"});
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, [batches, more, rank]);
   return <section className="b-review">
     <div className="b-head ll-container ll-grid">
       <h1 className="ll-heading-6">Environments</h1>
       <div className="b-tags">
         {[null,...new Set(plan.fields.map(f => f.rank))].map(r =>
           <button key={r ?? "all"} className="b-tag" aria-pressed={r === rank}
-            onClick={() => { setRank(r); setPage(0); }}>{r === null ? "All" : r + "D"}</button>)}
+            onClick={() => { setRank(r); setBatches(1); }}>{r === null ? "All" : r + "D"}</button>)}
       </div>
       <button className="b-download b-tag" disabled={!plan.environments} onClick={download}>Download JSON ↓</button>
     </div>
-    {total > pageSize && <div className="b-pager ll-container">
-      <button disabled={!index} onClick={() => setPage(index - 1)}>← Previous</button>
-      <span>{index * pageSize + 1}–{Math.min((index+1)*pageSize,total)} / {total}</span>
-      <button disabled={(index + 1)*pageSize >= total} onClick={() => setPage(index + 1)}>Next →</button>
-    </div>}
     {!total && <p className="ll-container ll-body-md">Select a rank and include a shape to review.</p>}
-    {pageRows(fields,index).map(({field,shape}) => <div className="b-result ll-container ll-grid" key={shapeKey(shape)}>
+    {Array.from({length:batches}, (_,i) =>
+      <Results key={i} plan={plan} rank={rank} offset={i * batchSize} />)}
+    {more && <div ref={end} aria-hidden="true" />}
+  </section>;
+}
+
+const Results = memo(function Results({plan, rank, offset}: {plan: Plan; rank: Rank | null; offset: number}) {
+  const fields = plan.fields.filter(f => rank === null || rank === f.rank);
+  return rowsAt(fields, offset).map(({field,shape}) => <div className="b-result ll-container ll-grid" key={shapeKey(shape)}>
       <div className="b-spec">
         <Shape values={shape} scale={field.schedule ? scaleOf(field.schedule) : 1}/>
         <div><span>{field.rank}D</span>
@@ -55,6 +67,5 @@ export function Review({plan, download}: {plan: Plan; download: () => void}) {
           </> : <span>No spatial boundary</span>}
         </div>)}
       </div>
-    </div>)}
-  </section>;
-}
+    </div>);
+});

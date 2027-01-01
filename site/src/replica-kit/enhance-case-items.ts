@@ -1,3 +1,5 @@
+import { attachProjectScroll } from "./project-scroll";
+
 export type CaseItemsEnhancerOptions = {
   desktopMinWidth?: number;
   onLayoutChange?: () => void;
@@ -210,7 +212,6 @@ export function enhanceCaseItems(
       description?.getAttribute("aria-hidden") ?? null;
     const originalSliderRole = slider.getAttribute("role");
     const originalSliderAriaLabel = slider.getAttribute("aria-label");
-    const originalDraggingClass = slider.classList.contains("is-replica-dragging");
     const originalSliderScrollLeft = slider.scrollLeft;
     const originalImageSizes = new Map(
       expandedImages.map((image) => [image, image.getAttribute("sizes")]),
@@ -987,102 +988,7 @@ export function enhanceCaseItems(
       item.addEventListener("mouseleave", handleMouseLeave);
     }
 
-    let dragging = false;
-    let dragStartX = 0;
-    let dragStartScrollLeft = 0;
-    let dragged = false;
-    let activePointerId: number | null = null;
-    let lastPointerX = 0;
-    let lastPointerTime = 0;
-    let dragVelocity = 0;
-    let momentumFrame = 0;
-    const cancelMomentum = () => {
-      if (momentumFrame) cancelAnimationFrame(momentumFrame);
-      momentumFrame = 0;
-    };
-    const pointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || event.pointerType !== "mouse") return;
-      cancelMomentum();
-      dragging = true;
-      dragged = false;
-      activePointerId = event.pointerId;
-      dragStartX = event.clientX;
-      dragStartScrollLeft = slider.scrollLeft;
-      lastPointerX = event.clientX;
-      lastPointerTime = performance.now();
-      dragVelocity = 0;
-      slider.setPointerCapture(event.pointerId);
-      slider.classList.add("is-replica-dragging");
-    };
-    const pointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
-      const delta = event.clientX - dragStartX;
-      if (Math.abs(delta) > 3) dragged = true;
-      slider.scrollLeft = dragStartScrollLeft - delta;
-      const now = performance.now();
-      const elapsed = Math.max(1, now - lastPointerTime);
-      const instantaneousVelocity = (lastPointerX - event.clientX) / elapsed;
-      dragVelocity = dragVelocity * 0.55 + instantaneousVelocity * 0.45;
-      lastPointerX = event.clientX;
-      lastPointerTime = now;
-    };
-    const pointerUp = (event: PointerEvent) => {
-      if (!dragging) return;
-      dragging = false;
-      activePointerId = null;
-      if (slider.hasPointerCapture(event.pointerId)) {
-        slider.releasePointerCapture(event.pointerId);
-      }
-      slider.classList.remove("is-replica-dragging");
-      if (!dragged || Math.abs(dragVelocity) < 0.02) return;
-      let previous = performance.now();
-      const glide = (now: number) => {
-        const elapsed = Math.min(32, now - previous);
-        previous = now;
-        const before = slider.scrollLeft;
-        slider.scrollLeft += dragVelocity * elapsed;
-        dragVelocity *= 0.94 ** (elapsed / 16.667);
-        const atEdge = Math.abs(slider.scrollLeft - before) < 0.1;
-        if (!atEdge && Math.abs(dragVelocity) >= 0.02) {
-          momentumFrame = requestAnimationFrame(glide);
-        } else {
-          momentumFrame = 0;
-        }
-      };
-      momentumFrame = requestAnimationFrame(glide);
-    };
-    const suppressDraggedClick = (event: MouseEvent) => {
-      if (!dragged) return;
-      event.preventDefault();
-      event.stopPropagation();
-      dragged = false;
-    };
-    const wheel = (event: WheelEvent) => {
-      const horizontalDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-        ? event.deltaX
-        : event.shiftKey
-          ? event.deltaY
-          : 0;
-      if (horizontalDelta === 0) return;
-      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
-        ? 40
-        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-          ? 800
-          : 1;
-      const previous = slider.scrollLeft;
-      slider.scrollLeft += horizontalDelta * unit;
-      const moved = Math.abs(slider.scrollLeft - previous) > 0.5;
-      if (moved) event.preventDefault();
-    };
-    const preventNativeDrag = (event: DragEvent) => event.preventDefault();
-    slider.addEventListener("pointerdown", pointerDown);
-    slider.addEventListener("pointermove", pointerMove);
-    slider.addEventListener("pointerup", pointerUp);
-    slider.addEventListener("pointercancel", pointerUp);
-    slider.addEventListener("lostpointercapture", pointerUp);
-    slider.addEventListener("click", suppressDraggedClick, true);
-    slider.addEventListener("wheel", wheel, { passive: false });
-    slider.addEventListener("dragstart", preventNativeDrag);
+    const detachScroll = attachProjectScroll(slider);
 
     let descriptionResizeFrame = 0;
     let active = true;
@@ -1130,19 +1036,7 @@ export function enhanceCaseItems(
       item.removeEventListener("click", handleClick);
       item.removeEventListener("mouseenter", handleMouseEnter);
       item.removeEventListener("mouseleave", handleMouseLeave);
-      slider.removeEventListener("pointerdown", pointerDown);
-      slider.removeEventListener("pointermove", pointerMove);
-      slider.removeEventListener("pointerup", pointerUp);
-      slider.removeEventListener("pointercancel", pointerUp);
-      slider.removeEventListener("lostpointercapture", pointerUp);
-      slider.removeEventListener("click", suppressDraggedClick, true);
-      slider.removeEventListener("wheel", wheel);
-      slider.removeEventListener("dragstart", preventNativeDrag);
-      cancelMomentum();
-      if (activePointerId !== null && slider.hasPointerCapture(activePointerId)) {
-        slider.releasePointerCapture(activePointerId);
-      }
-      slider.classList.toggle("is-replica-dragging", originalDraggingClass);
+      detachScroll();
       window.removeEventListener("resize", applyResponsiveMode);
       for (const { media, parent, nextSibling } of mediaPositions) {
         if (!parent) continue;
