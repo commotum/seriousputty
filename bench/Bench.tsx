@@ -2,22 +2,21 @@
 
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type Ref } from "react";
 import { MenuBar } from "../site/src/components/site-shell";
-import { initialSpace, restoreSpace, spacePlan, specification } from "./space";
+import { axesLabel, initialSpace, restoreSpace, spacePlan, specification } from "./space";
 import type { Plan, Space } from "./space";
 import { Disclosure, revealInPane } from "./Disclosure";
 import { Gallery } from "./Gallery";
-import { Shape } from "./Figures";
-import { BoundaryCards, samples } from "./Choices";
+import { AxisDiagram } from "./Figures";
+import { BoundaryCards } from "./Choices";
 import { added, leave, type CardRow, type Slot } from "./Cards";
-import { ShapeCards } from "./Lengths";
-import { GeneratedShapes } from "./Shapes";
+import { AxesCards } from "./Axes";
 import { Review } from "./Review";
 
-const storageKey = "seriousputty.bench.space.v3";
-const fields = ["Boundary", "Shape"] as const;
+const storageKey = "seriousputty.bench.space.v4";
+const fields = ["Axes", "Boundary"] as const;
 type Field = typeof fields[number];
 type Rows = Record<Field, Slot[]>;
-const blankRows: Rows = {Boundary:[], Shape:[]};
+const blankRows: Rows = {Axes:[], Boundary:[]};
 
 function leaveRows(rows: Rows, keep?: string) {
   let next = rows;
@@ -72,7 +71,7 @@ function BenchMenu({ actions }: {actions: Record<string, (() => void) | null>}) 
   </header>;
 }
 
-type Edit = (next: Space, group?: string) => void;
+type Edit = (next: Space) => void;
 
 function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
   validate: Ref<() => boolean>;
@@ -109,13 +108,13 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
     setOpen(!open);
   }
   const saved = {
+    Axes: space.axes.length,
     Boundary: space.boundaries.length,
-    Shape: space.groups.length,
   };
   function reveal(name: Field) {
     setFolded(prev => prev.filter(f => f !== name));
   }
-  // A partially entered range can be inside a folded or filtered row.
+  // An invalid entry can be inside a folded or filtered row.
   // Reveal its real input before directing Review or Download to the error.
   useImperativeHandle(validate, () => () => {
     const name = fields.find(f => rows[f].some(({form}) => "error" in form && form.error));
@@ -137,7 +136,7 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
   // Reserve the add button as a real control. Folding should not move the
   // other titles sideways, so count the saved editors at their open widths.
   const count = (name: Field) => saved[name] + (folded.includes(name) ? 0 : added(rows[name]));
-  const columns = Math.max(count("Boundary"),count("Shape")) + 1;
+  const columns = Math.max(count("Axes"), count("Boundary")) + 1;
   return <Disclosure open={open} className="b-config" aria-label="Space" style={{"--bench-columns":columns} as CSSProperties}>
     <div className="b-head ll-grid" data-compact={!open}>
       <h1 className="ll-heading-6">
@@ -156,9 +155,10 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
         onClick={expand} aria-controls="b-space">{open ? "( − )" : "( + )"}</button>
       {!open && plan.fields.length > 0 && <div className="b-field-content">
         <Gallery label="Space preview">
-          {plan.fields.map(({rank:r}) =>
-            <button key={r} className="b-option b-mini" data-card={r} onClick={expand} aria-label={"Expand Space preview " + r + "D"}>
-              <Shape values={samples[r]} scale={samples[r][0] || 1} />
+          {plan.fields.map(({axes}) =>
+            <button key={axes} className="b-option b-mini" data-card={axes} onClick={expand}
+              aria-label={"Expand Space preview " + axesLabel(axes)}>
+              <AxisDiagram axes={axes} />
             </button>)}
         </Gallery>
       </div>}
@@ -184,15 +184,13 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
           <button className="b-sign" aria-expanded={!compact} aria-controls={"b-" + name} onClick={fold}
             aria-label={(compact ? "Expand " : "Collapse ") + name}>{compact ? "( + )" : "( − )"}</button>
           <div id={"b-" + name} className="b-field-content" hidden={compact && !saved[name]}>
-            {name === "Boundary" ? <BoundaryCards {...row} items={space.boundaries}
-              change={boundaries => edit({...space, boundaries})} /> :
-              <ShapeCards {...row} groups={space.groups}
-                change={(groups, group) => edit({...space, groups}, group)} />}
+            {name === "Axes" ? <AxesCards {...row} items={space.axes}
+              change={axes => edit({...space, axes})} /> :
+              <BoundaryCards {...row} items={space.boundaries}
+                change={boundaries => edit({...space, boundaries})} />}
           </div>
         </Disclosure>;
       })}
-      {focus !== "Boundary" && <GeneratedShapes plan={plan} excluded={space.excluded}
-        change={excluded => edit({...space, excluded})} />}
     </div>
   </Disclosure>;
 }
@@ -204,7 +202,7 @@ function subscribe(onChange: () => void) {
 }
 
 function savedSpace() {
-  try { return localStorage.getItem(storageKey) ?? localStorage.getItem("seriousputty.bench.space.v2"); } catch { return null; }
+  try { return localStorage.getItem(storageKey); } catch { return null; }
 }
 
 export function Bench() {
@@ -226,18 +224,14 @@ export function Bench() {
     try { localStorage.setItem(storageKey, JSON.stringify(draft.current)); } catch { /* In-memory editing still works. */ }
   }, [draft]);
 
-  const typing = useRef<string | undefined>(undefined);
-  function edit(next: Space, group?: string) {
+  function edit(next: Space) {
     if (JSON.stringify(space) === JSON.stringify(next)) return;
     // A first selection in the blank editor should not remove the option
     // to resume the space that was saved when this tab opened.
     if (!draft && previous !== next) setResume(previous);
-    const merge = group !== undefined && group === typing.current;
-    typing.current = group;
-    setDraft({before:merge ? before : [...before.slice(-49),space], current:next, after:[]});
+    setDraft({before:[...before.slice(-49),space], current:next, after:[]});
   }
   function restore(state: Draft) {
-    typing.current = undefined;
     setRows(blankRows);
     setDraft(state);
   }
@@ -267,7 +261,7 @@ export function Bench() {
   });
   return <div className="bench replica-shell" data-theme="dark">
     <BenchMenu actions={{
-      ...(previous && (previous.groups.length || previous.boundaries.length)
+      ...(previous && (previous.axes.length || previous.boundaries.length)
         ? {"Resume last space": () => { setRows(blankRows); edit(previous); setResume(null); switchView(false); }} : {}),
       Undo: undo, Redo: redo,
       "Reset space": draft ? () => {
@@ -276,8 +270,8 @@ export function Bench() {
         setRows(blankRows);
         setProject(n => n + 1);
       } : null,
-      "Download space JSON": plan.environments ? () => { if (validate.current?.()) download(space); } : null}} />
-    <main className="ll-scroller b-page" ref={scroller} onBlurCapture={() => { typing.current = undefined; }}>
+      "Download space JSON": plan.count ? () => { if (validate.current?.()) download(space); } : null}} />
+    <main className="ll-scroller b-page" ref={scroller}>
       <div hidden={review}><SpaceEditor key={project} space={space} plan={plan} edit={edit} validate={validate} rows={rows} setRows={setRows} /></div>
       {review && <Review plan={plan} download={() => download(space)} />}
     </main>
@@ -285,7 +279,7 @@ export function Bench() {
       <button className="b-tag" aria-pressed={!review} onClick={() => switchView(false)}>Build</button>
       <button className="b-tag" aria-pressed={review} onClick={() => switchView(true)}>Review</button>
       <button className="b-count" aria-live="polite" onClick={() => switchView(!review)}>
-        [ {plan.environments.toLocaleString("en-US")} {plan.environments === 1 ? "environment" : "environments"} ]
+        [ {plan.count.toLocaleString("en-US")} {plan.count === 1 ? "space" : "spaces"} ]
       </button>
     </nav>
   </div>;

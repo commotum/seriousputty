@@ -1,11 +1,25 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ToggleGroup } from "../site/src/components/collections";
 import { Input } from "../site/src/components/forms";
-import { AddSlot, RankPicker } from "./Choices";
-import { useCards, type CardRow, type LengthForm } from "./Cards";
+import { AddSlot, Picker } from "./Choices";
+import { useCards, type CardRow } from "./Cards";
 import { revealInPane } from "./Disclosure";
 import { Gallery } from "./Gallery";
-import { parseValues, rangeValues, ranks, toggle, type Rank, type ShapeGroup } from "./space";
+import { parseValues, rangeValues, ranks, toggle, type Rank, type ShapeGroup } from "./shape";
+import "./shape.css";
+
+type LengthFields = {fields: string[]; error?: string};
+export type LengthForm = LengthFields & {kind: "length"; ranks: Rank[]; original?: ShapeGroup; other?: LengthFields};
+
+function RankPicker({scalarTaken, choose, cancel}: {
+  scalarTaken: boolean; choose: (r: Rank) => void; cancel: () => void;
+}) {
+  return <Picker label="Choose dimension" cancel={cancel}>
+    {ranks.map(r => <button type="button" className="b-pick ll-add-tag" key={r}
+      aria-label={"Rank " + r} disabled={r === 0 && scalarTaken}
+      onClick={() => choose(r)}>{r}D</button>)}
+  </Picker>;
+}
 
 function fieldsFor(card: ShapeGroup) {
   return card.bounds ?? [card.values.join(", ")];
@@ -151,7 +165,7 @@ function LengthInput({card, entry, dimensions, setDimensions, switchMode, update
   </div>;
 }
 
-export function ShapeCards({groups, change, ...row}: CardRow & {
+export function ShapeCards({groups, change, ...row}: CardRow<LengthForm> & {
   groups: ShapeGroup[]; change: (next: ShapeGroup[], group?: string) => void;
 }) {
   const {cards, add, current} = useCards(row, groups, Math.max(0, ...groups.map(g => g.id)));

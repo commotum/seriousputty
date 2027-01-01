@@ -1,13 +1,11 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { ToggleGroup } from "../site/src/components/collections";
 import { Input } from "../site/src/components/forms";
-import { boundaryLabel, policies, policyNames, ranks, resolveBoundaries, startBoundary } from "./space";
-import type { Boundary, Rank } from "./space";
+import { boundaryLabel, policies, policyNames, resolveBoundaries, startBoundary } from "./space";
+import type { Boundary } from "./space";
 import { BoundaryDiagram, boundaryMeaning } from "./Figures";
 import { Gallery } from "./Gallery";
 import { useCards, type CardRow } from "./Cards";
-
-export const samples = [[], [11], [7, 7], [5, 5, 5]];
 
 export function AddSlot({label, add}: {label: string; add: () => void}) {
   return <button type="button" className="b-slot" aria-label={label} title={label}
@@ -21,13 +19,13 @@ export function AddSlot({label, add}: {label: string; add: () => void}) {
   </button>;
 }
 
-function Remove({label, remove, active}: {label: string; remove: () => void; active?: boolean}) {
+export function Remove({label, remove, active}: {label: string; remove: () => void; active?: boolean}) {
   return <button type="button" className="b-remove" aria-label={"Remove " + label}
     title={"Remove " + label} onMouseDown={event => { if (active) event.preventDefault(); }}
     onClick={remove}>×</button>;
 }
 
-function Picker({label, cancel, children}: {
+export function Picker({label, cancel, children}: {
   label: string; cancel: () => void; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -49,16 +47,6 @@ function Picker({label, cancel, children}: {
     <button type="button" aria-label="Cancel" className="b-remove" onClick={cancel}
       onKeyDown={event => { if (event.key === "Escape") cancel(); }}>×</button>
   </div>;
-}
-
-export function RankPicker({scalarTaken, choose, cancel}: {
-  scalarTaken: boolean; choose: (r: Rank) => void; cancel: () => void;
-}) {
-  return <Picker label="Choose dimension" cancel={cancel}>
-    {ranks.map(r => <button type="button" className="b-pick ll-add-tag" key={r}
-      aria-label={"Rank " + r} disabled={r === 0 && scalarTaken}
-      onClick={() => choose(r)}>{r}D</button>)}
-  </Picker>;
 }
 
 export function BoundaryCards({items, change, ...row}: CardRow & {

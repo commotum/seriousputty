@@ -1,8 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { shapeKey, toggle, type Plan, type Rank, type Shapes } from "./space";
+import { shapeKey, toggle, type Rank, type ShapePlan, type Shapes } from "./shape";
 import { ShapeGallery } from "./Gallery";
 import { Shape } from "./Figures";
 import { revealInPane } from "./Disclosure";
+import "./shape.css";
 
 function Inspect({id, field, toggleShape, includeAll}: {
   id: string; field: Shapes; toggleShape: (key: string) => void; includeAll: () => void;
@@ -45,11 +46,11 @@ function Inspect({id, field, toggleShape, includeAll}: {
 }
 
 export function GeneratedShapes({plan, excluded, change}: {
-  plan: Plan; excluded: string[]; change: (next: string[]) => void;
+  plan: ShapePlan; excluded: string[]; change: (next: string[]) => void;
 }) {
   const [active, setActive] = useState<Rank | null>(null);
   const panelId = useId();
-  // A scalar has no length choices. It appears once in Review.
+  // A scalar has no length choices to inspect.
   const fields = plan.fields.filter(f => f.rank);
   const field = fields.find(f => f.rank === active);
   if (!fields.length) return null;

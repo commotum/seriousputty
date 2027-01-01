@@ -1,31 +1,26 @@
 import { useState } from "react";
-import type { Rank, ShapeGroup } from "./space";
 
-type LengthFields = {fields: string[]; error?: string};
-export type LengthForm = LengthFields & {kind: "length"; ranks: Rank[]; original?: ShapeGroup; other?: LengthFields};
-
-type Form =
-  | {kind: "picker"}
-  | {kind: "constant"; text: string; error?: string}
-  | LengthForm;
+type Picker = {kind: "picker"};
+type SpaceForm = {kind: "constant" | "dimension"; text: string; error?: string};
+type Editor = {kind: string; error?: string};
 
 // Positions include holes. An edit covers its saved item until confirmed.
-export type Slot = {id: number; position: number; editing: boolean; form: Form};
-export type CardRow = {
+export type Slot<F = SpaceForm> = {id: number; position: number; editing: boolean; form: Picker | F};
+export type CardRow<F = SpaceForm> = {
   compact: boolean;
   expand: () => void;
-  slots: Slot[];
-  update: (slots: Slot[]) => void;
+  slots: Slot<F>[];
+  update: (slots: Slot<F>[]) => void;
 };
 
-export function added(slots: Slot[]) {
+export function added<F>(slots: Slot<F>[]) {
   return slots.reduce((n, slot) => n + Number(!slot.editing), 0);
 }
 
 // Keep an invalid edit available to correct, including a cleared constant.
-export function leave(slots: Slot[]) {
+export function leave<F extends Editor>(slots: Slot<F>[]) {
   let removed = 0;
-  const kept: Slot[] = [];
+  const kept: Slot<F>[] = [];
   for (const slot of slots) {
     if ("error" in slot.form && slot.form.error) {
       kept.push({...slot, position:slot.position - removed});
@@ -34,7 +29,7 @@ export function leave(slots: Slot[]) {
   return kept;
 }
 
-export function useCards<T>(row: CardRow, saved: T[], lastId = 0) {
+export function useCards<T, F>(row: CardRow<F>, saved: T[], lastId = 0) {
   const [target, setTarget] = useState<number>();
   const {compact, slots, expand, update} = row;
   // Reopening via the heading starts at the heading. Only clicking a
@@ -54,7 +49,7 @@ export function useCards<T>(row: CardRow, saved: T[], lastId = 0) {
       setTarget(position);
       expand();
     }
-    function show(form: Form, editing = !draft) {
+    function show(form: Picker | F, editing = !draft) {
       if (compact) { open(); return; }
       setTarget(position);
       const changed = {position, form, editing, id:slot?.id ?? nextId};
@@ -70,7 +65,7 @@ export function useCards<T>(row: CardRow, saved: T[], lastId = 0) {
     return {item, slot, index:at, open, show, replace, cancel:() => replace(draft ? 0 : 1)};
   });
 
-  function add(form: Form = {kind:"picker"}) {
+  function add(form: Picker | F = {kind:"picker"}) {
     const position = saved.length + added(slots);
     update([...slots, {id:nextId, position, editing:false, form}]);
     setTarget(position);

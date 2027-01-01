@@ -16,7 +16,7 @@ export function Gallery({label, children, current}: {
     if (item === revealed.current) return;
     revealed.current = item;
     if (!(item instanceof HTMLElement) || !item.offsetHeight) return;
-    if (item.matches(".b-length-card, .b-boundary-card[data-editing]") && !item.contains(document.activeElement)) {
+    if (item.matches(".b-length-card, [data-editing]") && !item.contains(document.activeElement)) {
       item.querySelector("input")?.focus({preventScroll:true});
     } else if (document.activeElement === document.body) {
       // Selecting or cancelling a picker removes the focused button. Leave

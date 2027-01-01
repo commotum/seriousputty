@@ -1,4 +1,4 @@
-import type { Boundary, Policy } from "./space";
+import type { Axes, Boundary, Policy } from "./space";
 
 export function Shape({ values, scale }: { values: number[]; scale: number }) {
   const [x, y, z] = values;
@@ -27,6 +27,24 @@ export function Shape({ values, scale }: { values: number[]; scale: number }) {
     <polygon points={[back, right, down(right), down(front), down(left), left].join(" ")} fill="#bfc0b6" />
     <polygon points={[right, down(right), down(front), front].join(" ")} fill="#a5a69d" />
     <polygon points={[back, right, front, left].join(" ")} fill="#d8d8ce" />
+  </svg>;
+}
+
+// These proportions only draw the point, line, plane and volume icons.
+const samples = [[], [11], [7, 7], [5, 5, 5]];
+
+export function AxisDiagram({axes}: {axes: Axes}) {
+  if (axes === "v") return <svg aria-hidden="true" viewBox="-60 -50 120 100" fill="currentColor">
+    <path d="M-36 -12 L4 -32 L35 -2 L-12 26 Z M-36 -12 L35 -2 M35 -2 L25 34"
+      stroke="currentColor" strokeWidth="2.4" fill="none" />
+    {[[-36,-12],[4,-32],[35,-2],[-12,26],[25,34]].map(([x,y]) =>
+      <circle key={x} cx={x} cy={y} r="7" />)}
+  </svg>;
+  const values = samples[axes];
+  if (values) return <Shape values={values} scale={values[0] || 1} />;
+  return <svg aria-hidden="true" viewBox="-60 -50 120 100" fill="currentColor">
+    <text textAnchor="middle" y=".34em" fontFamily="SuisseBPIntl, sans-serif"
+      fontSize={Math.min(76, 160 / String(axes).length)}>{axes}</text>
   </svg>;
 }
 

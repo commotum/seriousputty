@@ -1,0 +1,79 @@
+.b-scalar .b-number { font-size: calc(var(--strip) * .42); }
+.b-length-preview { display: grid; place-items: center; }
+
+/* Keep the underline level when switching between one input and three. */
+.b-length-card {
+  display: grid; place-items: center; text-align: center;
+  padding-inline: .75rem;
+}
+.b-length-editor {
+  display: grid; width: 100%; min-width: 0; gap: .625rem; justify-items: center;
+}
+.b-length-fields {
+  display: flex; gap: .5rem; width: 100%; min-width: 0;
+}
+.b-length-fields label {
+  flex: 1; min-width: 0; display: grid; grid-template-rows: 1.4em auto;
+}
+.b-length-fields input {
+  grid-row: 2; width: 100%; min-width: 0; padding: .25rem 0;
+  color: inherit; background: none; border: 0; border-radius: 0;
+  border-bottom: 1px solid rgb(var(--offWhite) / .3); text-align: center;
+}
+.b-length-fields input:focus { outline: none; border-bottom-color: currentColor; }
+/* Start the caret just before the centered, nine-character example. */
+.b-length-fields input:placeholder-shown { text-align: start; padding-inline-start: calc(50% - 4.5ch); }
+.b-length-fields input::placeholder { color: rgb(var(--offWhite) / .5); opacity: 1; }
+.b-length-fields input[aria-invalid=true] { border-bottom: 1px dashed currentColor; }
+.b-length-fields input::selection { color: var(--ink); background: var(--paper); }
+.b-length-mode, .b-group-dimensions { display: flex; gap: 2px; }
+.b-length-card .b-tag { background: transparent; min-height: 1.5rem; }
+.b-length-card .b-tag:focus-visible { outline-offset: 1px; }
+.b-group-dimensions { bottom: .75rem; height: 1.5rem; }
+.b-group-dimensions .b-tag[aria-pressed=false] { color: var(--quiet); }
+.b-group-dimensions .b-tag[aria-disabled=true] { cursor: default; }
+.b-length-error {
+  position: absolute; inset-inline: .5rem; top: .75rem; padding-inline: 1.5rem;
+  text-align: center; line-height: 1.25;
+}
+.b-length-preview > span:first-child {
+  margin-bottom: .625rem; padding-inline: .4rem; max-width: 100%; min-width: 0;
+  font: 400 .9375rem/1.2 SuisseBPIntl, sans-serif;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Only the generated results can be unbounded. All input controls wrap. */
+.b-inspect .b-track {
+  flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  user-select: none; overflow-anchor: none; padding-bottom: .5rem;
+}
+.b-track.is-replica-dragging, .b-track.is-replica-dragging button { cursor: grabbing; }
+/* A shape is a result of the selected ranks and lengths. */
+.b-shapes { padding-block: 1.25rem; }
+.b-shapes-head { display: flex; align-items: baseline; gap: 1rem; }
+.b-shapes-head h2 { min-width: calc(max(7rem, var(--step)) - 1rem); }
+.b-shapes-head .b-tags { display: flex; flex-wrap: wrap; }
+.b-inspect { margin-top: 1rem; container-type: inline-size; }
+.b-inspect .b-track { --visible: 3; --strip: calc((100% + var(--card-gap)) / var(--visible) - var(--card-gap)); }
+@container (width < 21rem) { .b-inspect .b-track { --visible: 2; } }
+@container (width >= 34rem) { .b-inspect .b-track { --visible: 4; } }
+@container (width >= 46rem) { .b-inspect .b-track { --visible: 5; } }
+@container (width >= 57rem) { .b-inspect .b-track { --visible: 6; } }
+@container (width >= 69rem) { .b-inspect .b-track { --visible: 7; } }
+@container (width >= 81rem) { .b-inspect .b-track { --visible: 8; } }
+.b-inspect .b-track > :first-child { margin-left: calc(var(--before) * var(--pitch)); }
+.b-inspect .b-track > :last-child { margin-right: calc(var(--after) * var(--pitch)); }
+.b-inspect-head { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.b-inspect-head span { flex: 1; }
+.b-pages { display: flex; gap: 2px; }
+.b-pages .b-tag { min-width: 2rem; font-size: .9375rem; }
+.b-inspect-head button:disabled { opacity: .55; }
+.b-gallery .b-shape-card {
+  display: grid; grid-template-rows: minmax(2.5rem, 1fr) auto; place-items: center;
+  padding: .5rem .25rem; gap: .25rem;
+}
+.b-gallery .b-shape-card svg { width: 82%; min-height: 0; height: 100%; }
+.b-gallery .b-shape-card span { text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+.b-gallery .b-shape-card[aria-pressed=false] { opacity: .38; }
+.b-gallery .b-shape-card[aria-pressed=false] span { text-decoration: line-through; }
