@@ -118,6 +118,68 @@ async function choose(page, n) {
   await page.click(pick(n));
 }
 
+// Check the motion itself, including transient clipping between resting states.
+async function resize(context) {
+  const page = await open(context, 1440, 820);
+  const result = await page.evaluate(async () => {
+    const config = document.querySelector(".b-config");
+    const row = config.querySelector(".b-axes");
+    const rect = el => el.getBoundingClientRect();
+    const width = () => Math.round(rect(config.querySelector(".b-head")).width);
+    async function change(selector, sample = false) {
+      config.querySelector(selector).click();
+      await new Promise(requestAnimationFrame);
+      const animations = config.getAnimations({subtree:true});
+      const frames = [];
+      if (sample) {
+        for (const animation of animations) animation.pause();
+        for (const t of [0,80,180,300,550]) {
+          for (const animation of animations) animation.currentTime = t;
+          const cards = [...row.querySelector(".b-track").children];
+          frames.push({
+            left:rect(row.querySelector("h2")).left,
+            next:rect(config.querySelector(".b-boundary h2")).top,
+            outside:cards.map(rect).some(box => box.left < 0 || box.right > innerWidth),
+            lines:new Set(cards.map(card => card.offsetTop)).size,
+          });
+        }
+      }
+      animations.forEach(animation => animation.finish());
+      await new Promise(requestAnimationFrame);
+      return frames;
+    }
+    const initial = width();
+    for (const rank of [0, 1, 2, 3]) {
+      await change(".b-axes .b-slot");
+      await change('[data-axes="' + rank + '"]');
+    }
+    const grow = await change(".b-axes .b-slot", true);
+    await change('[data-axes="v"]');
+    const full = width();
+    const wrap = await change(".b-axes .b-slot", true);
+    await change(".b-axes .b-picker .b-remove");
+    const fold = await change(".b-axes .b-sign", true);
+    const compact = width();
+    await change(".b-head .b-sign");
+    const closed = width();
+    await change(".b-head .b-sign");
+    await change(".b-axes .b-sign");
+    const reopened = width();
+    const remove = await change(".b-axes-card:nth-child(2) .b-remove", true);
+    return {initial, grow, full, wrap, fold, compact, closed, reopened, remove};
+  });
+  const {initial, grow, full, wrap, fold, compact, closed, reopened, remove} = result;
+  assert.ok(initial <= closed && closed < compact && compact < full);
+  assert.equal(reopened,full);
+  assert.ok(grow[0].left > grow[1].left && grow[1].left > grow.at(-1).left);
+  for (const frames of [fold,remove])
+    assert.ok(frames[0].left < frames[1].left && frames[1].left < frames.at(-1).left);
+  assert.ok([grow,fold,remove].flat().every(f => !f.outside && f.lines === 1));
+  assert.ok(wrap[0].next < wrap[1].next && wrap[1].next < wrap.at(-1).next);
+  assert.equal(wrap.at(-1).lines,2);
+  await page.close();
+}
+
 async function checkPicker(page, field) {
   const boxes = await page.$$eval(field + " .b-pick", buttons => buttons.map(button => {
     const label = document.createRange();
@@ -266,6 +328,7 @@ async function run(test) {
 }
 
 try {
+  await run(resize);
   await run(desktop);
   await run(custom);
   await run(history);

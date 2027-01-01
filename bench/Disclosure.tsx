@@ -35,35 +35,88 @@ export function revealInPane(element: HTMLElement, activePart?: HTMLElement): vo
   const bottom = frame.bottom - parseFloat(style.scrollPaddingBottom);
   if (activePart && box.height > bottom - top) return revealInPane(activePart);
   // Keep a wrapped + with the active card when both fit.
-  const next = element.closest(".b-track > *")?.nextElementSibling;
+  const card = element.closest<HTMLElement>(".b-track > *");
+  const next = card?.nextElementSibling;
   const shapes = element.closest(".b-shape")?.parentElement?.querySelector(".b-shapes-head");
   const end = Math.max(next?.matches(".b-slot") ? next.getBoundingClientRect().bottom : box.bottom,
     shapes?.getBoundingClientRect().bottom ?? 0);
   const edge = end - box.top <= bottom - top ? Math.max(box.bottom, end) : box.bottom;
-  const delta = Math.min(box.top - top, Math.max(edge - bottom, wrappedHeadings(element, pane, bottom)));
+  // Keep the first line's title tappable below the menu if there's room.
+  const first = card?.parentElement?.firstElementChild;
+  const title = first instanceof HTMLElement && first.offsetTop === card?.offsetTop
+    ? card.closest(".b-field")?.querySelector("h2") : null;
+  const start = title ? Math.max(title.getBoundingClientRect().top, edge - (bottom - top)) : box.top;
+  const delta = Math.min(start - top, Math.max(edge - bottom, wrappedHeadings(element, pane, bottom)));
   if (Math.abs(delta) >= 1) pane.scrollTop += delta;
 }
 
-type Props = ComponentPropsWithoutRef<"section"> & { open: boolean };
+type Props = ComponentPropsWithoutRef<"section"> & {open: boolean; layout: string};
 
-// Measure both sides of React replacing a summary with an editor. Only the
-// row changes height. No scaling or reparenting of interactive controls.
-export class Disclosure extends Component<Props, object, number | null> {
+function parts(row: HTMLElement) {
+  const scope = row.querySelector<HTMLElement>(":scope > .b-head") ?? row;
+  return Array.from(scope.querySelectorAll<HTMLElement>(
+    ":scope > h1, :scope > h2, :scope > .b-sign, :scope > .b-tags, .b-track > *"));
+}
+
+function position(node: HTMLElement) {
+  return {left:node.getBoundingClientRect().left, line:node.offsetTop};
+}
+
+type Layout = {height: number; right: number; positions: Map<HTMLElement, ReturnType<typeof position>>};
+
+// Lay out the final grid once. Animating its actual width would wrap the last
+// card onto a temporary line and mask it while the editor is still growing.
+export class Disclosure extends Component<Props, object, Layout | null> {
   private row = createRef<HTMLElement>();
   private stop?: () => void;
+  private slides: Animation[] = [];
 
-  getSnapshotBeforeUpdate(prev: Props) {
+  getSnapshotBeforeUpdate(prev: Props): Layout | null {
     const row = this.row.current!;
-    return prev.open !== this.props.open && row.offsetHeight ? row.getBoundingClientRect().height : null;
+    if ((prev.open === this.props.open && prev.layout === this.props.layout) || !row.offsetHeight) return null;
+    const {height} = row.getBoundingClientRect();
+    const {right} = (row.querySelector(".b-head") ?? row).getBoundingClientRect();
+    return {height, right, positions:new Map(parts(row).map(node => [node,position(node)]))};
   }
 
-  componentWillUnmount() { this.stop?.(); }
+  private slide(row: HTMLElement, first: Layout) {
+    const right = (row.querySelector(".b-head") ?? row).getBoundingClientRect().right;
+    const timing = {duration:550, easing:"cubic-bezier(.16,1,.3,1)"};
+    const nodes = parts(row).map(node => ({node, ...position(node)}));
+    const slot = nodes.find(({node}) => node.matches(".b-slot"));
+    for (const {node, left, line} of nodes) {
+      // The picker takes over the square the user just pressed.
+      const old = first.positions.get(node) ??
+        (slot && node.matches(".b-picker") ? first.positions.get(slot.node) : undefined);
+      const card = node.parentElement?.classList.contains("b-track");
+      // A fresh + or a card crossing a line break shouldn't sweep across inputs.
+      if (card && old && (old.line !== line || (node === slot?.node && left > old.left))) {
+        this.slides.push(node.animate([{opacity:0},{opacity:1}], {delay:old.line === line ? 120 : 0, duration:180, fill:"backwards"}));
+        continue;
+      }
+      const delta = old ? old.left - left : card && !this.props.open ? first.right - right : 0;
+      if (Math.abs(delta) < .5) continue;
+      this.slides.push(node.animate([{translate:delta + "px"}, {translate:"0px"}], timing));
+    }
+  }
 
-  componentDidUpdate(prev: Props, _state: object, from?: number | null) {
-    if (prev.open === this.props.open && prev.hidden === this.props.hidden) return;
+  componentWillUnmount() {
     this.stop?.();
+    this.slides.forEach(animation => animation.cancel());
+  }
+
+  componentDidUpdate(prev: Props, _state: object, first?: Layout | null) {
+    const toggle = prev.open !== this.props.open;
+    if (!toggle && prev.layout === this.props.layout && prev.hidden === this.props.hidden) return;
+    this.slides.forEach(animation => animation.cancel());
+    this.slides = [];
     const row = this.row.current!;
-    if (!row.offsetHeight) return;
+    if (!row.offsetHeight) { this.stop?.(); return; }
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (first && !reduced) this.slide(row, first);
+    // Inner disclosures own height changes when a card wraps to a new line.
+    if (!toggle && !row.classList.contains("b-field")) return;
+    this.stop?.();
     const {open} = this.props;
     const body = row.querySelector<HTMLElement>(":scope > .b-field-content, :scope > #b-space");
     const track = body?.querySelector<HTMLElement>(".b-track[data-current]");
@@ -72,20 +125,20 @@ export class Disclosure extends Component<Props, object, number | null> {
       if (open && row.classList.contains("b-field")) revealInPane(target instanceof HTMLElement ? target : row);
     };
     const to = row.getBoundingClientRect().height;
-    if (from == null || Math.abs(to - from) < 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      follow();
+    if (!first || Math.abs(to - first.height) < 1 || reduced) {
+      if (toggle || prev.hidden) follow();
       return;
     }
 
     const empty = !body?.querySelector("[data-card], .b-length-card");
-    const duration = !open ? 140 : empty ? 160 : 210;
+    const duration = !toggle ? 270 : !open ? 140 : empty ? 160 : 210;
     const height = row.animate(
-      [{height: from + "px", overflow: "clip"}, {height: to + "px", overflow: "clip"}],
+      [{height: first.height + "px", overflowY: "clip"}, {height: to + "px", overflowY: "clip"}],
       {duration, easing:"cubic-bezier(.165,.84,.44,1)"},
     );
     // Make room before revealing the contents. Clip only during the motion
     // so even an interrupted open cannot paint over the neighboring header.
-    const fade = body && !body.hidden ? body.animate(
+    const fade = toggle && body && !body.hidden ? body.animate(
       [{opacity:0}, {opacity:0, offset:open && empty ? .44 : .28}, {opacity:1}],
       {duration, easing:"linear"},
     ) : null;
@@ -113,7 +166,7 @@ export class Disclosure extends Component<Props, object, number | null> {
   }
 
   render() {
-    const {open, ...props} = this.props;
-    return <section {...props} data-compact={!open} ref={this.row} />;
+    const {open, layout, ...props} = this.props;
+    return <section {...props} data-layout={layout} data-compact={!open} ref={this.row} />;
   }
 }

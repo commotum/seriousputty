@@ -138,7 +138,9 @@ export function BoundaryCards({items, change, ...row}: CardRow & {
           <BoundaryDiagram boundary={item} />
           <span hidden id={feedback + "-meaning-" + index}>{boundaryMeaning[item.policy]}</span>
           {item.policy === "constant"
-            ? <span className="b-caption b-constant">Constant <span className="b-value">{item.value}</span></span>
+            ? <span className="b-caption b-constant" data-long={String(item.value).length > 4}>
+                Constant <span className="b-value">{item.value}</span>
+              </span>
             : <span className="b-caption">{label}</span>}
         </button>
         {!row.compact && <Remove label={label} remove={() => save()} />}

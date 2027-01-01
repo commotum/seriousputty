@@ -1,0 +1,232 @@
+import assert from "node:assert/strict";
+import puppeteer from "puppeteer-core";
+
+const url = new URL("/bench/", process.env.LOCAL_BASE_URL || "http://localhost:3000").href;
+// The main Bench suite samples motion. Here we exercise the resting layout,
+// including touch devices on both sides of the site's grid breakpoints.
+const screens = [
+  [320, 568, true], [568, 320, true], [640, 260, true], [375, 667, true], [390, 844, true],
+  [844, 390, true], [768, 1024, true], [1024, 768, true],
+  [1000, 700, false], [1366, 768, false], [1920, 1080, false], [3440, 720, false], [3440, 1440, false],
+];
+const axes = ["T + 0D", "T + 1D", "T + 2D", "T + 3D", "T + 7D", "T + V"];
+const policies = ["Constant -1", "Constant 0.5", "Wrap", "Edge", "Reflect", "Symmetric"];
+const build = ".b-bar button:first-child";
+const review = ".b-bar button:nth-child(2)";
+const menu = ".replica-hamburger";
+const addAxis = ".b-axes .b-slot";
+const addBoundary = ".b-boundary .b-slot";
+
+// Panels may extend below the fold. Their cards, text and controls must
+// still fit their containers without clipping or colliding with neighbors.
+async function layout(page, state) {
+  const problems = await page.evaluate(() => {
+    const problems = [];
+    const visible = selector => [...document.querySelectorAll(selector)].filter(el => el.getClientRects().length);
+    const describe = el => el.className + " " + (el.ariaLabel || el.textContent.trim().slice(0, 20));
+    function inside(el, parent) {
+      const r = el.getBoundingClientRect(), box = parent.getBoundingClientRect();
+      if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)
+        problems.push(describe(el) + " outside " + describe(parent));
+    }
+    // The error region is a transparent overlay. Measure the actual message.
+    function bounds(el) {
+      if (!el.matches("[role=alert]")) return el.getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(el);
+      return label.getBoundingClientRect();
+    }
+    function separate(nodes) {
+      nodes.forEach((el, i) => {
+        const r = bounds(el);
+        for (const other of nodes.slice(i + 1)) {
+          const b = bounds(other);
+          if (r.left < b.right - 1 && b.left < r.right - 1 && r.top < b.bottom - 1 && b.top < r.bottom - 1)
+            problems.push(describe(el) + " overlaps " + describe(other));
+        }
+      });
+    }
+    for (const el of visible("html, .b-page, .b-track, .b-pick, .b-caption, .b-spec, .b-policies, .b-result, .b-download")) {
+      const r = el.getBoundingClientRect();
+      if (el.scrollWidth > el.clientWidth + 1 || r.left < -1 || r.right > innerWidth + 1)
+        problems.push(describe(el) + " overflows horizontally");
+    }
+    for (const track of visible(".b-track")) {
+      separate([...track.children]);
+      for (const card of track.children) {
+        inside(card, track);
+        for (const el of card.querySelectorAll("button, input, label, [role=alert], .b-caption")) inside(el, card);
+        separate([...card.querySelectorAll(".b-pick, .b-remove, input, [role=alert]")]);
+      }
+    }
+    for (const row of visible(".b-head, .b-field, .b-result, .b-bar, .b-policies"))
+      separate([...row.children].filter(el => el.getClientRects().length));
+    // Check the automatic reveal before the next pointer action can scroll.
+    const overlays = visible(".replica-menu, .b-bar");
+    for (const el of visible(".b-pick:enabled, input:focus, [role=alert]")) {
+      const r = bounds(el);
+      if (r.top < -1 || r.bottom > innerHeight + 1) problems.push(describe(el) + " outside viewport");
+      separate([el, ...overlays]);
+    }
+    const bar = document.querySelector(".b-bar").getBoundingClientRect();
+    if (bar.left < 0 || bar.right > innerWidth || bar.bottom > innerHeight) problems.push("View bar clipped");
+    return problems;
+  });
+  assert.deepEqual(problems, [], state);
+}
+
+// Scroll vertically as a user can, then hit-test the control before sending
+// a real pointer event. A covered button must not pass via a DOM click.
+async function target(page, selector, label) {
+  const point = await page.$$eval(selector, (nodes, label) => {
+    const el = nodes.find(node => node.getClientRects().length && (!label || node.textContent.trim() === label));
+    if (!el || el.disabled) return "missing or disabled";
+    el.scrollIntoView({block:"center", inline:"nearest", behavior:"instant"});
+    const r = el.getBoundingClientRect();
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (!el.contains(hit)) return "covered by " + (hit?.className || "viewport edge");
+    return {x, y};
+  }, label);
+  assert.equal(typeof point, "object", [selector, label, point].join(" "));
+  return point;
+}
+
+async function exercise(page, touch) {
+  async function press(selector, label) {
+    const {x, y} = await target(page, selector, label);
+    if (touch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    // View changes restore the saved scroll offset on the next frame.
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+  }
+  const text = selector => page.$eval(selector, el => el.textContent.trim());
+  const labels = selector => page.$$eval(selector, els => els.map(el => el.textContent.trim()));
+  const count = async n => assert.equal(await text(".b-count"), "[ " + n + " spaces ]");
+  async function enter(value) {
+    await page.keyboard.sendCharacter(value);
+    await page.keyboard.press("Enter");
+  }
+  async function menuAction(label) {
+    await press(menu);
+    await press(".replica-menu-row", label);
+  }
+
+  await count(0);
+  await layout(page, "empty editor");
+  await press(review);
+  assert.equal(await page.$eval(".b-download", el => el.disabled), true);
+  await layout(page, "empty review");
+  await press(build);
+
+  await press(addAxis);
+  await layout(page, "axes picker");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await text(":focus"), "T + ND");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.$(".b-picker"), null);
+  for (const option of ["0", "1", "2", "3", "n", "v"]) {
+    await press(addAxis);
+    await press('.b-pick[data-axes="' + option + '"]');
+    if (option === "n") {
+      await enter("1");
+      assert.match(await text("[role=alert]"), /already selected/);
+      await layout(page, "invalid dimension");
+      await page.keyboard.press("Backspace");
+      await enter("7");
+    }
+  }
+  assert.deepEqual(await labels(".b-axes .b-caption"), axes);
+  await press(".b-axes .b-sign");
+  await layout(page, "folded axes");
+  await press(".b-axes .b-face");
+  await press(".b-head .b-sign");
+  assert.equal((await page.$$(".b-mini")).length, axes.length);
+  await layout(page, "folded space");
+  await press(".b-mini");
+  await press(".b-count");
+  assert.match(await text(".b-review"), /Add a boundary/);
+  await layout(page, "review without boundaries");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+
+  await press(".b-tags button", "Boundary");
+  assert.equal(await page.$eval(".b-axes", el => el.hidden), true);
+  await press(addBoundary);
+  await layout(page, "boundary picker");
+  await press(".b-boundary .b-pick", "Constant");
+  await enter("x");
+  assert.match(await text("[role=alert]"), /numbers/);
+  await layout(page, "invalid constant");
+  await page.keyboard.press("Backspace");
+  await enter("-1, 0.5");
+  for (const policy of policies.slice(2)) {
+    await press(addBoundary);
+    await press(".b-boundary .b-pick", policy);
+  }
+  await count(27);
+  await press(".b-tags button", "Boundary");
+  await layout(page, "all cards");
+  await press(".b-boundary h2 button");
+  await press(".b-axes h2 button");
+  await layout(page, "both rows folded");
+  await press(".b-tags button", "Axes");
+  assert.equal(await page.$eval(".b-boundary", el => el.hidden), true);
+  await press('[aria-label="Remove T + 7D"]');
+  await count(21);
+  await menuAction("Undo");
+  await count(27);
+  await menuAction("Redo");
+  await count(21);
+  await menuAction("Undo");
+
+  await press(review);
+  await layout(page, "full review");
+  assert.deepEqual(await labels(".b-spec h2"), axes);
+  const results = await page.$$eval(".b-policies", rows =>
+    rows.map(row => [...row.querySelectorAll("span")].map(el => el.textContent.trim())));
+  assert.deepEqual(results, [["No spatial boundary"], policies, policies, policies, policies, policies.slice(0, 2)]);
+  await target(page, ".b-download");
+  await press(build);
+  await page.reload({waitUntil:"networkidle2"});
+  await count(0);
+  await press(menu);
+  await target(page, "a.replica-menu-row");
+  await page.keyboard.press("Escape");
+  await press(menu);
+  assert.equal(await page.$eval(".replica-menu-nav", nav => nav.scrollTop), 0);
+  await press(".replica-menu-row", "Resume last space");
+  await count(27);
+  await layout(page, "resumed draft");
+  await menuAction("Reset space");
+  await count(0);
+  await layout(page, "reset editor");
+}
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", headless: true,
+});
+try {
+  for (const [width, height, touch] of screens) {
+    const context = await browser.createBrowserContext();
+    const size = width + "×" + height + (touch ? " touch" : " mouse");
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.setViewport({width, height, isMobile:touch, hasTouch:touch});
+      await page.emulateMediaFeatures([{name:"prefers-reduced-motion", value:"reduce"}]);
+      await page.goto(url, {waitUntil:"networkidle2"});
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await exercise(page, touch);
+      assert.deepEqual(errors, []);
+      console.log("Bench passed at " + size);
+    } catch (error) {
+      throw new Error("Bench failed at " + size, {cause:error});
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

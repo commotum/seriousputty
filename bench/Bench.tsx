@@ -47,6 +47,7 @@ function BenchMenu({ actions }: {actions: Record<string, (() => void) | null>}) 
   }
   useEffect(() => {
     if (!open) return;
+    header.current?.querySelector(".replica-menu-nav")?.scrollTo(0, 0);
     function dismiss(event: KeyboardEvent) {
       if (event.key === "Escape") { event.preventDefault(); close(); }
     }
@@ -133,11 +134,13 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
     return false;
   });
 
-  // Reserve the add button as a real control. Folding should not move the
-  // other titles sideways, so count the saved editors at their open widths.
-  const count = (name: Field) => saved[name] + (folded.includes(name) ? 0 : added(rows[name]));
-  const columns = Math.max(count("Axes"), count("Boundary")) + 1;
-  return <Disclosure open={open} className="b-config" aria-label="Space" style={{"--bench-columns":columns} as CSSProperties}>
+  // Size only the visible rows. The + occupies an editor slot, but never a preview.
+  const visible = open ? fields.filter(name => !focus || focus === name) : [];
+  const editors = visible.filter(name => !folded.includes(name)).map(name => saved[name] + added(rows[name]) + 1);
+  const previews = open ? visible.filter(name => folded.includes(name)).map(name => saved[name]) : [saved.Axes];
+  const size = {"--bench-editors":Math.max(0,...editors), "--bench-previews":Math.max(0,...previews)} as CSSProperties;
+  const layout = editors.join(",") + "/" + previews.join(",");
+  return <Disclosure open={open} layout={layout} className="b-config" aria-label="Space" style={size}>
     <div className="b-head ll-grid" data-compact={!open}>
       <h1 className="ll-heading-6">
         <button onClick={expand} aria-expanded={open} aria-controls="b-space">Space</button>
@@ -176,7 +179,7 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
           slots: rows[name],
           update: slots => setRows(prev => ({...prev, [name]:slots})),
         };
-        return <Disclosure open={!compact} key={name} className={"b-field ll-grid b-" + name.toLowerCase()}
+        return <Disclosure open={!compact} layout={layout} key={name} className={"b-field ll-grid b-" + name.toLowerCase()}
           data-field={name} hidden={focus !== null && name !== focus}>
           <h2 className="ll-heading-6">
             <button aria-expanded={!compact} aria-controls={"b-" + name} onClick={fold}>{name}</button>

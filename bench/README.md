@@ -7,7 +7,7 @@ The Space editor plans the combinations of spatial axes and boundary policies fo
 ## Space
 
 - Click **+** to open a picker. Use the arrow keys and Enter or select a row with the pointer. Click an existing diagram to change the selection. **×** removes the card or dismisses a picker. Escape cancels an edit.
-- The editor starts at the width of the menu and grows with the widest row. Cards wrap at the site margins. Folded rows show saved selections. The tags beside Space isolate a row.
+- The editor grows from the menu width to fit the widest visible row. Only open rows reserve a square for **+**. Folded rows count their smaller previews, and the tags beside Space isolate a row. Cards wrap at the site margins. Reduced motion skips the slide and disclosure animations.
 - **Review** groups spaces by axes and shows the applicable boundaries in selection order. Review and Download return to an invalid input, even inside a folded row.
 - The menu offers **Undo**, **Redo**, **Reset space**, **Resume last space** and **Download space JSON**. Changes save in this browser. Starting a new space preserves the option to resume the previous one until you reload or resume it.
 
@@ -54,7 +54,7 @@ Construct Cartesian entries with `spaces.cartesian(spatial_ndim, boundary=...)` 
 
 New drafts use `seriousputty.bench.space.v4`. The editor leaves v2 and v3 drafts intact. Their length selections and omissions remain readable through `restoreShapes` for the future initial-state editor.
 
-From `site/`, run `node --test tests/bench.test.mjs tests/shape.test.mjs` for the model tests or `npm test` for the site build and suite. With the site running, `npm run qa:bench` checks motion, layout, editing, history and download at laptop widths. Set `LOCAL_BASE_URL` to the site origin if it differs from `http://localhost:3000` and `CHROME_PATH` if Chrome is installed outside `/usr/bin/google-chrome`.
+From `site/`, run `node --test tests/bench.test.mjs tests/shape.test.mjs` for the model tests or `npm test` for the site build and suite. With the site running, `npm run qa:bench` checks the motion frame by frame, editing, history and downloads. `npm run qa:bench:responsive` covers touch, keyboard, menus, errors, all Axes and Boundary choices, and both views across portrait, landscape, tablet and desktop sizes in Chrome. Set `LOCAL_BASE_URL` to the site origin if it differs from `http://localhost:3000` and `CHROME_PATH` if Chrome is installed outside `/usr/bin/google-chrome`.
 
 ## Preserved initial-state editor
 

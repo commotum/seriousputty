@@ -18,6 +18,7 @@
     "qa:visual:aggregate": "node scripts/aggregate-visual-matrix.mjs",
     "qa:interactions": "node scripts/interaction-qa.mjs",
     "qa:bench": "node scripts/bench-qa.mjs",
+    "qa:bench:responsive": "node scripts/bench-responsive-qa.mjs",
     "qa:pitchdeck": "node scripts/pitchdeck-qa.mjs",
     "qa:component-browser": "node scripts/component-browser-qa.mjs",
     "sync:library": "node scripts/library-parts.mjs && node scripts/library-reference.mjs",
