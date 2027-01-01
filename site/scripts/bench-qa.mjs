@@ -199,16 +199,22 @@ async function resize(context) {
     await change(".b-axes .b-picker .b-remove");
     const fold = await change(".b-axes .b-sign", true);
     const compact = width();
+    const previews = [...row.querySelectorAll(".b-axes-card")].map(rect);
+    const spare = previews[0].left - rect(row).left;
+    const pitch = previews[1].left - previews[0].left;
     const collapse = await change(".b-head .b-sign", true);
     const closed = width();
     await change(".b-head .b-sign");
     await change(".b-axes .b-sign");
     const reopened = width();
     const remove = await change(".b-axes-card:nth-child(2) .b-remove", true);
-    return {initial, grow, full, wrap, fold, compact, collapse, closed, reopened, remove};
+    return {initial, grow, full, wrap, fold, compact, spare, pitch, collapse, closed, reopened, remove};
   });
   const {initial, grow, full, wrap, fold, compact, closed, reopened, remove} = result;
   assert.ok(initial <= closed && closed < compact && compact < full);
+  // Five previews start in column four, leaving one empty column after (+).
+  assert.ok(Math.abs(result.spare - 3 * result.pitch) < 1);
+  assert.deepEqual([initial, full, compact, closed], [437, 1360, 899, 668]);
   assert.ok(result.collapse.every(frame => !frame.underSign), "Space previews stay clear of the moving +");
   assert.equal(reopened,full);
   assert.ok(grow[0].left > grow[1].left && grow[1].left > grow.at(-1).left);

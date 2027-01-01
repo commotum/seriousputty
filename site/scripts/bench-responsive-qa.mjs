@@ -46,6 +46,41 @@ async function layout(page, state) {
         }
       });
     }
+    // Measure against the site grid independently of the editor's sizing rules.
+    const root = getComputedStyle(document.documentElement);
+    function pixels(name) {
+      const value = root.getPropertyValue(name).trim();
+      return parseFloat(value) * (value.endsWith("rem") ? parseFloat(root.fontSize) : 1);
+    }
+    const margin = pixels("--ll-grid-margin"), gap = pixels("--ll-grid-gap");
+    const pitch = (innerWidth - 2 * margin + gap) / Number(root.getPropertyValue("--ll-col-count"));
+    function onGrid(el) {
+      const {left, right} = bounds(el);
+      for (const inset of [left, innerWidth - right]) {
+        const column = Math.round((inset - margin) / pitch);
+        if (!(column >= 0 && Math.abs(inset - margin - column * pitch) < 1))
+          problems.push(describe(el) + " off grid at inset " + inset);
+      }
+    }
+    for (const row of visible(".b-config > .b-head, .b-field")) {
+      onGrid(row);
+      const {left, right} = bounds(row);
+      if (Math.abs(left + right - innerWidth) > 1) problems.push(describe(row) + " off center");
+    }
+    for (const rail of visible(".b-head .b-track")) onGrid(rail);
+    for (const card of visible(".b-field .b-track > *")) {
+      const folded = card.closest(".b-field").dataset.compact === "true";
+      const span = (folded ? 1 : 2) + Number(innerWidth < 500);
+      const {left, width} = bounds(card);
+      const slot = span * pitch - gap;
+      if (Math.abs(width - slot) < 1) onGrid(card);
+      else {
+        // Height-constrained editors still center on their allocated columns.
+        const origin = left - (slot - width) / 2 - margin;
+        if (folded || width > slot || width < 130 || Math.abs(origin - Math.round(origin / pitch) * pitch) > 1)
+          problems.push(describe(card) + " off its " + span + "-column slot");
+      }
+    }
     for (const el of visible("html, .b-page, .b-track, .b-pick, .b-caption, .b-spec, .b-policies, .b-result, .b-download")) {
       const r = el.getBoundingClientRect();
       if (el.scrollWidth > el.clientWidth + 1 || r.left < -1 || r.right > innerWidth + 1)
@@ -119,12 +154,18 @@ async function exercise(page, touch) {
     await press(menu);
     await press(".replica-menu-row", label);
   }
+  async function foldSpace(previews, state) {
+    const width = () => page.$eval(".b-config > .b-head", el => el.getBoundingClientRect().width);
+    const before = await width();
+    await press(".b-head .b-sign");
+    assert.equal((await page.$$(".b-mini")).length, previews);
+    assert.ok(await width() <= before + 1, state + " widened the panel");
+    await layout(page, state);
+  }
 
   await count(0);
   await layout(page, "empty editor");
-  await press(".b-head .b-sign");
-  assert.equal(await page.$(".b-mini"), null);
-  await layout(page, "empty folded space");
+  await foldSpace(0, "empty folded space");
   await press(".b-head .b-sign");
   await press(review);
   assert.equal(await page.$eval(".b-download", el => el.disabled), true);
@@ -141,9 +182,7 @@ async function exercise(page, touch) {
     await press(addAxis);
     await press('.b-pick[data-axes="' + option + '"]');
     if (option === "0") {
-      await press(".b-head .b-sign");
-      assert.equal((await page.$$(".b-mini")).length, 1);
-      await layout(page, "folded space with one axis");
+      await foldSpace(1, "folded space with one axis");
       await press(".b-mini");
     }
     if (option === "n") {
@@ -158,9 +197,7 @@ async function exercise(page, touch) {
   await press(".b-axes .b-sign");
   await layout(page, "folded axes");
   await press(".b-axes .b-face");
-  await press(".b-head .b-sign");
-  assert.equal((await page.$$(".b-mini")).length, axes.length);
-  await layout(page, "folded space");
+  await foldSpace(axes.length, "folded space");
   await press(".b-mini");
   await press(".b-count");
   assert.match(await text(".b-review"), /Add a boundary/);
@@ -189,6 +226,8 @@ async function exercise(page, touch) {
   await press(".b-boundary h2 button");
   await press(".b-axes h2 button");
   await layout(page, "both rows folded");
+  await foldSpace(axes.length, "folded space from two folded rows");
+  await press(".b-mini");
   await press(".b-tags button", "Axes");
   assert.equal(await page.$eval(".b-boundary", el => el.hidden), true);
   await press('[aria-label="Remove T + 7D"]');

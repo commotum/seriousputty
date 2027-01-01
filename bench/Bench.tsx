@@ -134,12 +134,16 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
     return false;
   });
 
-  // Size only the visible rows. The + occupies an editor slot, but never a preview.
+  // Editors (including +) use two columns. Folded fields reserve two
+  // columns for their controls. Space fits two smaller icons per column.
   const visible = open ? fields.filter(name => !focus || focus === name) : [];
   const editors = visible.filter(name => !folded.includes(name)).map(name => saved[name] + added(rows[name]) + 1);
-  const previews = open ? visible.filter(name => folded.includes(name)).map(name => saved[name]) : [saved.Axes];
-  const size = {"--bench-editors":Math.max(0,...editors), "--bench-previews":Math.max(0,...previews)} as CSSProperties;
-  const layout = editors.join(",") + "/" + previews.join(",");
+  const previews = visible.filter(name => folded.includes(name)).map(name => saved[name]);
+  const thumbnails = Math.ceil(saved.Axes / 2);
+  const needed = Math.max(4, 3 + thumbnails, 2 * Math.max(0, ...editors), 2 + Math.max(0, ...previews));
+  // A centered span on both the six- and twelve-column grids is even.
+  const size = {"--bench-columns": 2 * Math.ceil(needed / 2), "--bench-thumbnails": thumbnails} as CSSProperties;
+  const layout = open ? editors.join(",") + "/" + previews.join(",") : String(saved.Axes);
   return <Disclosure open={open} layout={layout} className="b-config" aria-label="Space" style={size}>
     <div className="b-head ll-grid" data-compact={!open}>
       <h1 className="ll-heading-6">

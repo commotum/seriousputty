@@ -8,7 +8,6 @@
   --ink: var(--replica-off-black);
   --rule: rgb(var(--offWhite) / .2);
   --quiet: rgb(var(--offWhite) / .65);
-  --menu-width: 27.375rem;
   --bar-offset: calc(1rem + env(safe-area-inset-bottom));
   --bar-height: 3.125rem;
   --bar-clearance: calc(var(--bar-offset) + var(--bar-height) + 1rem);
@@ -17,16 +16,17 @@
   --grid-width: calc(100vw - 2 * var(--ll-grid-margin));
   --card-gap: var(--ll-grid-gap);
   --step: calc((var(--grid-width) + var(--card-gap)) / var(--ll-col-count));
-  --card-width: calc(2 * var(--step) - var(--card-gap));
-  --editor: min((var(--menu-width) - var(--card-gap)) / 2, var(--card-width), var(--height-limit, 100vh));
-  --preview: clamp(5rem, var(--step) - var(--card-gap), 6.5rem);
+  --editor-span: 2;
+  --height-limit: max(8.75rem, 100svh - var(--header-clearance) - var(--bar-clearance) - 2.5rem);
+  --editor: min(var(--editor-span) * var(--step) - var(--card-gap), var(--height-limit));
+  --preview: calc(var(--step) - var(--card-gap));
   color: var(--paper);
   background: var(--replica-dark);
 }
-@media (width < 700px) {
+@media (width < 500px) {
   .bench {
-    --card-width: calc(3 * var(--step) - var(--card-gap));
-    --preview: min(2 * var(--step) - var(--card-gap), var(--editor) * .7);
+    --editor-span: 3;
+    --preview: calc(2 * var(--step) - var(--card-gap));
   }
 }
 .bench [hidden] { display: none !important; }
@@ -73,68 +73,72 @@
 }
 .bench .b-tag[aria-pressed=true] { color: var(--ink); background: var(--paper); }
 .b-config {
-  --sign: clamp(7rem, var(--step), (var(--menu-width) - 2rem) / 3);
-  --lead: 0px;
-  --editors: calc(var(--bench-editors) * (var(--editor) + var(--card-gap)) - var(--card-gap));
-  --previews: calc(var(--lead) + var(--bench-previews) * (var(--preview) + var(--card-gap)) - var(--card-gap));
-  --panel: min(var(--grid-width), max(var(--menu-width), var(--editors), var(--previews)));
-  padding-inline: calc((100% - var(--panel)) / 2);
+  --columns: min(var(--ll-col-count), var(--bench-columns));
+  padding-inline: calc(var(--ll-grid-margin) + (var(--ll-col-count) - var(--columns)) / 2 * var(--step));
 }
 .b-config .b-head, .b-field {
-  /* Keep each disclosure one site column from its title as the gallery grows. */
-  grid-template-columns: calc(var(--sign) - 1rem) 2rem minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 1rem var(--card-gap);
+  grid-auto-rows: max-content;
+  align-content: start;
   align-items: start;
   padding-block: 1.25rem;
 }
-.b-config :is(h1, h2) { grid-column: 1; }
-.b-config .b-tags { grid-column: 2; grid-row: 1; flex-wrap: wrap; }
+.b-config :is(h1, h2) { grid-area: 1 / 1; justify-self: start; }
+.b-config .b-tags { grid-column: 2 / span 2; grid-row: 1; justify-self: start; }
+.b-head .b-sign { grid-column: 4; }
 .b-sign {
   grid-column: 2; grid-row: 1; justify-self: start;
   z-index: 1; /* Keep the padded hit area above the preview gutter. */
   white-space: nowrap; padding: .5rem; margin: -.5rem; line-height: 1.8;
 }
 .b-sign:hover, .b-field h2 button:hover, .b-head h1 button:hover { color: var(--quiet); }
-.b-mini { display: grid; place-items: center; width: var(--strip); }
+.b-mini { display: grid; place-items: center; }
 .b-mini svg { width: 75%; }
 .b-field-content {
   min-width: 0; grid-column: 1 / -1;
   --strip: var(--editor);
 }
-[data-compact=true] > .b-field-content {
+.b-field[data-compact=true] .b-field-content {
+  grid-column: 3 / -1;
+  grid-row: 1;
   --strip: var(--preview);
 }
-/* Tablets have room for thumbnails alongside the collapsed row title. */
-@media (width >= 700px) {
-  /* The title, sign and two gaps precede the small cards in a folded field. */
-  .b-config[data-compact=false] { --lead: calc(var(--sign) + 3rem); }
-  /* Work orders its header as title, tags, then disclosure. Reserve one
-     grid step for Space and two for the tags, independent of row growth. */
-  .b-config .b-head {
-    grid-template-columns: calc(var(--sign) - 1rem) calc(2 * var(--sign) - 1rem) 1fr;
-  }
-  .b-config .b-head .b-sign { grid-column: 3; }
-  .b-field[data-compact=true] .b-field-content { grid-column: 3; grid-row: 1; }
-}
 [data-compact=true] .b-track { justify-content: flex-end; }
-.b-field { grid-auto-rows: max-content; align-content: start; }
-.b-config .b-head { grid-auto-rows: max-content; align-content: start; }
-/* The Space summary shares one line with its controls. Only the thumbnails
-   wrap, so a long selection can never push the whole gallery below Space. */
-.b-config:has(.b-mini) {
-  --card-gap: .625rem;
-  --preview: 3.25rem;
-  padding-inline: var(--ll-grid-margin);
+/* Share the first three columns between Space, the tags and the toggle.
+   Subdivide the remaining columns for the smaller, label-free previews. */
+.b-head:has(.b-mini) .b-sign { grid-column: 3; justify-self: end; }
+.b-head .b-field-content {
+  --span: min(var(--bench-thumbnails), var(--columns) - 3);
+  grid-column: span var(--span) / -1;
+  grid-row: 1;
+  --card-gap: .375rem;
+  --strip: max(2.25rem, (100% + var(--card-gap)) / (2 * var(--span)) - var(--card-gap));
 }
-.b-config .b-head:has(.b-mini) {
-  width: fit-content;
-  min-width: min(var(--menu-width), 100%);
-  max-width: 100%;
-  margin-inline: auto;
-  grid-template-columns: calc(var(--sign) - .75rem) max-content 2rem minmax(0, 1fr);
-  column-gap: .75rem;
+/* When the title is wider than one column, use the far edge of the
+   second column for the toggle so both still fit in the same two columns. */
+@media (500px <= width < 640px), (1000px <= width < 1320px) {
+  .b-field h2 { grid-column: 1 / span 2; }
+  .b-field .b-sign { justify-self: end; }
 }
-.b-head[data-compact=true] .b-field-content { grid-column: 4; grid-row: 1; }
+@media (width < 500px) {
+  .b-config { --columns: var(--ll-col-count); }
+  .b-config .b-tags { grid-column: 3 / span 2; }
+  .b-head .b-sign { grid-column: 6; justify-self: end; }
+  .b-head:has(.b-mini) .b-sign { grid-column: 5; justify-self: start; }
+  .b-head .b-field-content { grid-column: 6; --strip: 100%; }
+  .b-field h2 { grid-column: 1 / span 2; }
+  .b-field .b-sign { grid-column: 3; }
+  .b-field[data-compact=true] .b-field-content { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (370px <= width < 500px) {
+  .b-head:has(.b-mini) .b-tags { grid-column: 2 / span 2; }
+  .b-head:has(.b-mini) .b-sign { grid-column: 4; }
+  .b-head .b-field-content { grid-column: 5 / -1; --card-gap: var(--ll-grid-gap); --strip: calc(var(--step) - var(--card-gap)); }
+}
+@media (width < 370px), (1000px <= width < 1080px) {
+  .b-config .b-tag { padding-inline: .25rem; }
+}
 .b-review { animation: b-enter .32s var(--replica-ease-out); }
 @keyframes b-enter { from { opacity: 0; transform: translateY(.375rem); } }
 
@@ -143,6 +147,14 @@
   display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--card-gap);
   position: relative;
 }
+/* Keep short landscape cards in their own columns even when height limits
+   the square. Grid tracks also avoid rounding the last editor onto a new line. */
+.b-field[data-compact=false] > .b-field-content > .b-gallery > .b-track {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--columns) / var(--editor-span)), minmax(0, 1fr));
+  justify-items: center;
+}
+.b-field[data-compact=false] > .b-field-content > .b-gallery > .b-track > * { width: var(--strip); }
 .b-track > * {
   flex: 0 0 var(--strip); aspect-ratio: 1; min-width: 0; max-width: 100%;
   position: relative; font-size: .625rem;
@@ -240,7 +252,13 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   --size: 1.75em;
   font-size: inherit; line-height: var(--size); padding: 0 .25em; overflow: hidden; text-overflow: ellipsis;
 }
-.b-boundary-card:has([data-long=true]) svg { margin-bottom: calc(var(--strip) * .25); }
+/* Reserve real space for wrapped values in a one-column preview. */
+.b-face:has(.b-constant) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-block: .25em;
+}
+.b-face:has(.b-constant) svg { margin: 0; max-height: 100%; }
+.b-face .b-constant { position: static; max-width: 95%; }
 .b-caption.b-constant[data-long=true] { height: auto; flex-direction: column; gap: 0; }
 .b-constant[data-long=true] .b-value {
   max-width: 100%; height: auto; min-height: var(--size);
@@ -290,15 +308,12 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   [data-compact=true] .b-value { --size: 1.5em; padding-inline: .125em; }
   [data-compact=true] .b-face svg { margin-bottom: 1em; }
 }
+@media (1000px <= width < 1150px) {
+  .b-face .b-constant { flex-direction: column; height: auto; gap: 0; }
+  .b-face .b-constant .b-value { max-width: 100%; }
+}
 @media (max-width: 699px) {
   .b-page { padding-top: 5.5rem; }
-  .b-config .b-head { grid-template-columns: calc(var(--sign) - 1rem) minmax(0, 1fr) 2rem; }
-  .b-config .b-head .b-sign { grid-column: 3; justify-self: end; }
-  .b-config:has(.b-mini) { --preview: 2.75rem; --card-gap: .375rem; }
-  .b-config .b-head:has(.b-mini) {
-    grid-template-columns: max-content max-content 2rem minmax(0, 1fr);
-    column-gap: .625rem;
-  }
   .b-track .b-remove { width: 1.75rem; height: 1.75rem; }
   .b-caption { bottom: .65em; }
   .b-picks { grid-auto-rows: min(1.625rem, calc((var(--strip) - 1.5rem) / var(--rows, 5))); }
@@ -335,7 +350,6 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
     --header-clearance: 4.125rem;
     --bar-offset: calc(.5rem + env(safe-area-inset-bottom));
     --bar-clearance: calc(var(--bar-offset) + var(--bar-height) + .5rem);
-    --height-limit: max(8.75rem, 100svh - var(--header-clearance) - var(--bar-clearance) - 2.5rem);
   }
   .bench .replica-menu { top: .5rem; max-height: calc(100dvh - 1rem); }
   .bench .b-page { padding-top: var(--header-clearance); }

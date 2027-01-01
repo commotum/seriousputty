@@ -7,7 +7,8 @@ The Space editor plans the combinations of spatial axes and boundary policies fo
 ## Space
 
 - Click **+** to open a picker. Use the arrow keys and Enter or select a row with the pointer. Click an existing diagram to change the selection. **×** removes the card or dismisses a picker. Escape cancels an edit.
-- The editor grows from the menu width to fit the widest visible row. Only open rows reserve a square for **+**. Folded rows count their smaller previews, and the tags beside Space isolate a row. Cards wrap at the site margins. Reduced motion skips the slide and disclosure animations.
+- The editor stays centered on an even number of site columns. An open card or **+** gets two columns and a folded preview gets one. Previews align right, leaving any spare column after the toggle. Space subdivides the grid for its smaller icons. The tags beside Space isolate a row.
+- Below 500 px, open cards use three of the six columns and folded previews use two. Short screens keep each square centered in its columns when height limits its size. Cards wrap at the site margins. Reduced motion skips the slide and disclosure animations.
 - **Review** groups spaces by axes and shows the applicable boundaries in selection order. Review and Download return to an invalid input, even inside a folded row.
 - The menu offers **Undo**, **Redo**, **Reset space**, **Resume last space** and **Download space JSON**. Changes save in this browser. Starting a new space preserves the option to resume the previous one until you reload or resume it.
 
