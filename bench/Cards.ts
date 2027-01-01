@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { Length } from "./space";
+import type { Rank, ShapeGroup } from "./space";
 
 type LengthFields = {fields: string[]; error?: string};
-export type LengthForm = LengthFields & {kind: "length"; original?: Length; other?: LengthFields};
+export type LengthForm = LengthFields & {kind: "length"; ranks: Rank[]; original?: ShapeGroup; other?: LengthFields};
 
 type Form =
   | {kind: "picker"}

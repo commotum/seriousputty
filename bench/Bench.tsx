@@ -7,17 +7,17 @@ import type { Plan, Space } from "./space";
 import { Disclosure, revealInPane } from "./Disclosure";
 import { Gallery } from "./Gallery";
 import { Shape } from "./Figures";
-import { BoundaryCards, RankCards, samples } from "./Choices";
+import { BoundaryCards, samples } from "./Choices";
 import { added, leave, type CardRow, type Slot } from "./Cards";
-import { LengthCards } from "./Lengths";
+import { ShapeCards } from "./Lengths";
 import { GeneratedShapes } from "./Shapes";
 import { Review } from "./Review";
 
-const storageKey = "seriousputty.bench.space.v2";
-const fields = ["Boundary", "Rank", "Length"] as const;
+const storageKey = "seriousputty.bench.space.v3";
+const fields = ["Boundary", "Shape"] as const;
 type Field = typeof fields[number];
 type Rows = Record<Field, Slot[]>;
-const blankRows: Rows = {Boundary:[], Rank:[], Length:[]};
+const blankRows: Rows = {Boundary:[], Shape:[]};
 
 function leaveRows(rows: Rows, keep?: string) {
   let next = rows;
@@ -110,8 +110,7 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
   }
   const saved = {
     Boundary: space.boundaries.length,
-    Rank: space.ranks.length,
-    Length: space.lengths.length,
+    Shape: space.groups.length,
   };
   function reveal(name: Field) {
     setFolded(prev => prev.filter(f => f !== name));
@@ -138,7 +137,7 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
   // Reserve the add button as a real control. Folding should not move the
   // other titles sideways, so count the saved editors at their open widths.
   const count = (name: Field) => saved[name] + (folded.includes(name) ? 0 : added(rows[name]));
-  const columns = Math.max(count("Boundary") + 1, Math.min(4, count("Rank") + 1), count("Length") + 1);
+  const columns = Math.max(count("Boundary"),count("Shape")) + 1;
   return <Disclosure open={open} className="b-config" aria-label="Space" style={{"--bench-columns":columns} as CSSProperties}>
     <div className="b-head ll-grid" data-compact={!open}>
       <h1 className="ll-heading-6">
@@ -155,9 +154,9 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
       </div>
       <button className="b-sign" aria-label={open ? "Collapse Space" : "Expand Space"} aria-expanded={open}
         onClick={expand} aria-controls="b-space">{open ? "( − )" : "( + )"}</button>
-      {!open && space.ranks.length > 0 && <div className="b-field-content">
+      {!open && plan.fields.length > 0 && <div className="b-field-content">
         <Gallery label="Space preview">
-          {space.ranks.map(r =>
+          {plan.fields.map(({rank:r}) =>
             <button key={r} className="b-option b-mini" data-card={r} onClick={expand} aria-label={"Expand Space preview " + r + "D"}>
               <Shape values={samples[r]} scale={samples[r][0] || 1} />
             </button>)}
@@ -187,10 +186,8 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
           <div id={"b-" + name} className="b-field-content" hidden={compact && !saved[name]}>
             {name === "Boundary" ? <BoundaryCards {...row} items={space.boundaries}
               change={boundaries => edit({...space, boundaries})} /> :
-              name === "Rank" ? <RankCards {...row} selected={space.ranks}
-                change={ranks => edit({...space, ranks})} /> :
-              <LengthCards {...row} lengths={space.lengths}
-                change={(lengths, group) => edit({...space, lengths}, group)} />}
+              <ShapeCards {...row} groups={space.groups}
+                change={(groups, group) => edit({...space, groups}, group)} />}
           </div>
         </Disclosure>;
       })}
@@ -207,7 +204,7 @@ function subscribe(onChange: () => void) {
 }
 
 function savedSpace() {
-  try { return localStorage.getItem(storageKey); } catch { return null; }
+  try { return localStorage.getItem(storageKey) ?? localStorage.getItem("seriousputty.bench.space.v2"); } catch { return null; }
 }
 
 export function Bench() {
@@ -270,7 +267,7 @@ export function Bench() {
   });
   return <div className="bench replica-shell" data-theme="dark">
     <BenchMenu actions={{
-      ...(previous && (previous.ranks.length || previous.boundaries.length || previous.lengths.length)
+      ...(previous && (previous.groups.length || previous.boundaries.length)
         ? {"Resume last space": () => { setRows(blankRows); edit(previous); setResume(null); switchView(false); }} : {}),
       Undo: undo, Redo: redo,
       "Reset space": draft ? () => {

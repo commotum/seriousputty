@@ -26,8 +26,8 @@ export function Gallery({label, children, current}: {
         value.focus({preventScroll:true});
         value.setSelectionRange(value.value.length, value.value.length);
       } else {
-        const button = item instanceof HTMLButtonElement ? item : item.querySelector<HTMLButtonElement>(".b-face");
-        button?.focus({preventScroll:true});
+        const target = item instanceof HTMLButtonElement ? item : item.querySelector<HTMLElement>(".b-face");
+        target?.focus({preventScroll:true});
       }
     }
     revealInPane(item);

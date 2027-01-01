@@ -193,11 +193,7 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   text-align: center; pointer-events: none;
 }
 .b-boundary-card:has(.b-error) svg { visibility: hidden; }
-.b-rank .b-number, .b-rank .b-face svg {
-  grid-area: 1 / 1; transition: opacity .25s, transform .45s var(--replica-ease-out);
-}
-.b-rank .b-number { font-size: calc(var(--strip) * .42); }
-.b-rank .b-face svg { width: 65%; height: 58%; opacity: 0; transform: translateY(18%); }
+.b-scalar .b-number { font-size: calc(var(--strip) * .42); }
 [data-compact=true] .b-caption {
   inset-inline: .25em; bottom: .4em; height: 1.8em; font-size: .5625rem;
   white-space: nowrap; overflow: hidden;
@@ -212,14 +208,15 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   .b-boundary-card:hover .b-read { stroke-dasharray: 1; animation: b-read .62s var(--replica-ease-out); }
   .bench .b-tag:enabled:hover { background: rgb(var(--offWhite) / .22); color: var(--paper); }
   .bench .b-tag[aria-pressed=true]:hover { color: var(--ink); background: rgb(var(--offWhite) / .85); }
-  .b-rank .b-face:hover .b-number { opacity: 0; transform: translateY(-18%); }
-  .b-rank .b-face:hover svg { opacity: 1; transform: none; }
 }
 
 /* Keep the underline level when switching between one input and three. */
 .b-length-card {
   display: grid; place-items: center; text-align: center;
   padding-inline: .75rem;
+}
+.b-length-editor {
+  display: grid; width: 100%; min-width: 0; gap: .625rem; justify-items: center;
 }
 .b-length-fields {
   display: flex; gap: .5rem; width: 100%; min-width: 0;
@@ -238,9 +235,12 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
 .b-length-fields input::placeholder { color: rgb(var(--offWhite) / .5); opacity: 1; }
 .b-length-fields input[aria-invalid=true] { border-bottom: 1px dashed currentColor; }
 .b-length-fields input::selection { color: var(--ink); background: var(--paper); }
-.b-length-mode { gap: 2px; bottom: .75rem; height: 1.5rem; }
-.b-length-mode .b-tag { background: transparent; min-height: 1.5rem; }
-.b-length-mode .b-tag:focus-visible { outline-offset: 1px; }
+.b-length-mode, .b-group-dimensions { display: flex; gap: 2px; }
+.b-length-card .b-tag { background: transparent; min-height: 1.5rem; }
+.b-length-card .b-tag:focus-visible { outline-offset: 1px; }
+.b-group-dimensions { bottom: .75rem; height: 1.5rem; }
+.b-group-dimensions .b-tag[aria-pressed=false] { color: var(--quiet); }
+.b-group-dimensions .b-tag[aria-disabled=true] { cursor: default; }
 .b-length-error {
   position: absolute; inset-inline: .5rem; top: .75rem; padding-inline: 1.5rem;
   text-align: center; line-height: 1.25;

@@ -43,7 +43,7 @@ export function Review({plan, download}: {plan: Plan; download: () => void}) {
       </div>
       <button className="b-download b-tag" disabled={!plan.environments} onClick={download}>Download JSON ↓</button>
     </div>
-    {!total && <p className="ll-container ll-body-md">{plan.fields.length ? "Include a shape to review." : "Select a rank and add lengths for spatial ranks."}</p>}
+    {!total && <p className="ll-container ll-body-md">{plan.fields.length ? "Include a shape to review." : "Add a shape group to review."}</p>}
     {Array.from({length:batches}, (_,i) =>
       <Results key={i} plan={plan} rank={rank} offset={i * batchSize} />)}
     {more && <div ref={end} aria-hidden="true" />}

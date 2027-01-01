@@ -1,9 +1,9 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { ToggleGroup } from "../site/src/components/collections";
 import { Input } from "../site/src/components/forms";
-import { boundaryLabel, dimensions, policies, policyNames, ranks, resolveBoundaries, startBoundary } from "./space";
+import { boundaryLabel, policies, policyNames, ranks, resolveBoundaries, startBoundary } from "./space";
 import type { Boundary, Rank } from "./space";
-import { BoundaryDiagram, boundaryMeaning, Shape } from "./Figures";
+import { BoundaryDiagram, boundaryMeaning } from "./Figures";
 import { Gallery } from "./Gallery";
 import { useCards, type CardRow } from "./Cards";
 
@@ -51,47 +51,14 @@ function Picker({label, cancel, children}: {
   </div>;
 }
 
-function RankPicker({selected, current, choose, cancel}: {
-  selected: Rank[]; current?: Rank;
-  choose: (r: Rank) => void; cancel: () => void;
+export function RankPicker({scalarTaken, choose, cancel}: {
+  scalarTaken: boolean; choose: (r: Rank) => void; cancel: () => void;
 }) {
-  return <Picker label="Choose rank" cancel={cancel}>
+  return <Picker label="Choose dimension" cancel={cancel}>
     {ranks.map(r => <button type="button" className="b-pick ll-add-tag" key={r}
-      aria-pressed={current === r} aria-label={"Rank " + r} disabled={selected.includes(r)}
+      aria-label={"Rank " + r} disabled={r === 0 && scalarTaken}
       onClick={() => choose(r)}>{r}D</button>)}
   </Picker>;
-}
-
-export function RankCards({selected, change, ...row}: CardRow & {
-  selected: Rank[]; change: (next: Rank[]) => void;
-}) {
-  const {cards, add, current} = useCards(row, selected);
-  return <Gallery key={row.compact ? "preview" : "editor"} label="Spatial ranks" current={current}>
-    {cards.map(({item, slot, index, show, replace, cancel}) => {
-      if (slot) return <RankPicker key={"picker-" + slot.id} current={item}
-        selected={selected.filter(r => r !== item)} cancel={cancel}
-        choose={rank => {
-          const next = [...selected];
-          next.splice(index, item === undefined ? 0 : 1, rank);
-          change(next);
-          replace(1);
-        }} />;
-      const rank = item!;
-      return <div key={rank} data-card={rank} className="b-option">
-        <button type="button" className="b-face" aria-label={(row.compact ? "Expand rank " : "Edit rank ") + rank}
-          onClick={() => show({kind:"picker"})}>
-          <span className="b-number ll-display-rg">{rank}</span>
-          <Shape values={samples[rank]} scale={samples[rank][0] || 1} />
-          <span className="b-caption">{dimensions(rank).join(" ")}</span>
-        </button>
-        {!row.compact && <Remove label={"rank " + rank} remove={() => {
-          change(selected.filter(r => r !== rank));
-          replace(0);
-        }} />}
-      </div>;
-    })}
-    {!row.compact && cards.length < ranks.length && <AddSlot label="Add rank" add={add} />}
-  </Gallery>;
 }
 
 export function BoundaryCards({items, change, ...row}: CardRow & {

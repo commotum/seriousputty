@@ -36,7 +36,7 @@ export function revealInPane(element: HTMLElement, activePart?: HTMLElement): vo
   if (activePart && box.height > bottom - top) return revealInPane(activePart);
   // Keep a wrapped + with the active card when both fit.
   const next = element.closest(".b-track > *")?.nextElementSibling;
-  const shapes = element.closest(".b-length, .b-rank")?.parentElement?.querySelector(".b-shapes-head");
+  const shapes = element.closest(".b-shape")?.parentElement?.querySelector(".b-shapes-head");
   const end = Math.max(next?.matches(".b-slot") ? next.getBoundingClientRect().bottom : box.bottom,
     shapes?.getBoundingClientRect().bottom ?? 0);
   const edge = end - box.top <= bottom - top ? Math.max(box.bottom, end) : box.bottom;

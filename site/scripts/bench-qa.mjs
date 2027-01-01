@@ -55,15 +55,17 @@ async function constants(context, width, height, values) {
     document.activeElement.selectionStart === document.activeElement.selectionEnd));
   assert.ok(await page.$eval(".b-page", el => el.getBoundingClientRect().bottom >= innerHeight - 1));
   assert.ok(await page.$eval(".b-boundary .b-track", el => el.lastElementChild.offsetTop > el.firstElementChild.offsetTop));
-  await visible(page, ".b-boundary .b-track > *, .b-rank h2 button, .b-rank .b-sign, .b-length h2 button, .b-length .b-sign");
+  await visible(page, ".b-boundary .b-track > *, .b-shape h2 button, .b-shape .b-sign");
   await page.close();
 }
 
 async function motion(page) {
+  await page.click(".b-boundary h2 button");
+  await page.waitForFunction(() => !document.querySelector(".b-boundary").getAnimations().length);
   // Seek through the transition so even slow CI machines inspect early frames.
   const samples = await page.evaluate(async () => {
-    const row = document.querySelector(".b-rank");
-    const next = document.querySelector(".b-length h2");
+    const row = document.querySelector(".b-boundary");
+    const next = document.querySelector(".b-shape h2");
     const before = next.getBoundingClientRect().top;
     row.querySelector("h2 button").click();
     await Promise.resolve();
@@ -88,8 +90,8 @@ async function motion(page) {
   assert.ok(!samples.frames[0].visible && samples.frames.at(-1).visible);
   assert.ok(!samples.frames.some(frame => frame.overlap));
   assert.ok(samples.frames.find(frame => frame.visible).moved > .8 * samples.frames.at(-1).moved);
-  await page.waitForFunction(() => !document.querySelector(".b-rank").getAnimations().length);
-  await visible(page, ".b-rank .b-slot");
+  await page.waitForFunction(() => !document.querySelector(".b-boundary").getAnimations().length);
+  await visible(page, ".b-boundary .b-slot");
 }
 
 async function download(page, directory) {
@@ -108,12 +110,11 @@ const values = async page => page.$$eval(".b-length-card input", els => els.map(
 const inspect = rank => '[aria-label^="Inspect ' + rank + 'D shapes"]';
 const review = ".b-bar button:nth-child(2)";
 
-async function addRank(page, rank) {
-  await page.click('[aria-label="Add rank"]');
+async function addShape(page, rank, type = "values") {
+  await page.click('[aria-label="Add shape group"]');
+  assert.deepEqual(await page.$$eval(".b-shape .b-pick", els => els.map(el => el.textContent)),["0D","1D","2D","3D"]);
   await page.click('[aria-label="Rank ' + rank + '"]');
-}
-async function addLength(page, type) {
-  await page.click('[aria-label="Add length"]');
+  if (!rank) return;
   const modes = ".b-length-card:has(+ .b-slot) .b-length-mode button";
   assert.deepEqual(await page.$$eval(modes, els => els.map(el=>el.textContent)),["Values","Range"]);
   if (type === "range") await page.click(modes + ":last-child");
@@ -123,7 +124,7 @@ async function addLength(page, type) {
 async function lengthModes(context) {
   const page = await open(context, 1440, 820, true);
   await page.click(".b-config .b-tags button:last-child");
-  await addLength(page,"values");
+  await addShape(page,2);
   const check = () => page.$eval(".b-length-card", card => {
     const inputs = [...card.querySelectorAll("input")];
     const modes = card.querySelector(".b-length-mode");
@@ -134,8 +135,10 @@ async function lengthModes(context) {
       const style = getComputedStyle(input);
       if (style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.borderBottomWidth !== "1px") return null;
     }
-    if (Math.abs(rect.left+rect.right-left.left-right.right) > 1 || rect.bottom-left.bottom > 16 ||
-      left.top <= inputs[0].getBoundingClientRect().bottom) return null;
+    const editor = card.querySelector(".b-length-editor").getBoundingClientRect();
+    const gap = left.top - inputs[0].getBoundingClientRect().bottom;
+    if (Math.abs(rect.left+rect.right-left.left-right.right) > 1 ||
+      Math.abs(rect.top+rect.bottom-editor.top-editor.bottom) > 1 || gap <= 0 || gap > 16) return null;
     return inputs[0].getBoundingClientRect().bottom;
   });
   const baseline = await check();
@@ -143,11 +146,13 @@ async function lengthModes(context) {
   const range = ".b-length-mode button:last-child", list = ".b-length-mode button:first-child";
   await page.click(range);
   assert.deepEqual(await values(page),["","",""]);
-  assert.equal(await page.$(".b-length input[placeholder]"),null);
+  assert.equal(await page.$(".b-shape input[placeholder]"),null);
   assert.equal(await check(),baseline);
   await page.keyboard.type("5");
   await page.click(list);
   await page.click(range);
+  await page.click(".b-group-dimensions button:last-child");
+  await page.click(".b-group-dimensions button:nth-child(2)");
   assert.deepEqual(await values(page),["5","",""]);
   await page.keyboard.press("Tab");
   await page.keyboard.type("12");
@@ -155,6 +160,7 @@ async function lengthModes(context) {
   await page.keyboard.type("2");
   await page.click(list);
   assert.deepEqual(await values(page),["5, 7, 9, 11"]);
+  assert.deepEqual(await shapes(page),["3D [ 64 ]"]);
   await page.click(range);
   assert.deepEqual(await values(page),["5","12","2"]);
   await page.click(list);
@@ -177,22 +183,21 @@ async function desktop(context, directory) {
   await page.keyboard.sendCharacter("0, 1, 2");
   await page.keyboard.press("Enter");
   await visible(page, ".b-boundary .b-track > *");
-  await addRank(page,2);
-  await page.click(".b-length h2 button");
-  await page.waitForFunction(() => !document.querySelector(".b-length").getAnimations().length);
-  await visible(page,".b-length .b-slot");
-  await addLength(page,"values");
+  await page.click(".b-shape h2 button");
+  await page.waitForFunction(() => !document.querySelector(".b-shape").getAnimations().length);
+  await visible(page,".b-shape .b-slot");
+  await addShape(page,2);
   assert.deepEqual(await values(page),[""]);
   assert.equal(await page.$(".b-config select"),null);
-  assert.equal(await page.$eval(".b-length input:focus:placeholder-shown", input => input.placeholder),"5, 10, 15");
+  assert.equal(await page.$eval(".b-shape input:focus:placeholder-shown", input => input.placeholder),"5, 10, 15");
   assert.deepEqual(await shapes(page),[]);
   await page.keyboard.type("12.5");
-  assert.equal(await page.$(".b-length input:placeholder-shown"),null);
+  assert.equal(await page.$(".b-shape input:placeholder-shown"),null);
   await page.click(review);
   await page.waitForFunction(() => document.activeElement.ariaInvalid === "true");
   assert.match(await count(page),/ 0 environments/);
   await page.keyboard.press("Escape");
-  await addLength(page,"values");
+  await addShape(page,2);
   await page.keyboard.sendCharacter("8, 12, 8");
   await page.keyboard.press("Enter");
   assert.deepEqual(await values(page),["8, 12"]);
@@ -212,32 +217,66 @@ async function desktop(context, directory) {
   await page.close();
 }
 
-async function pooled(context, directory) {
+async function separate(context, directory) {
+  const page = await open(context, 1440, 820, true);
+  await page.click('[aria-label="Add boundary"]');
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("0");
+  await page.keyboard.press("Enter");
+  await page.click(".b-boundary h2 button");
+  await page.click(".b-shape h2 button");
+  for (const [rank, length] of [[1,"123"],[2,"11"],[3,"5"]]) {
+    await addShape(page,rank);
+    await page.keyboard.type(length);
+    await page.keyboard.press("Enter");
+  }
+  await visible(page,".b-shape .b-track > *, .b-shape-count");
+  assert.deepEqual(await shapes(page),["1D [ 1 ]","2D [ 1 ]","3D [ 1 ]"]);
+  await addShape(page,2);
+  await page.keyboard.type("15");
+  await page.keyboard.press("Enter");
+  assert.deepEqual(await shapes(page),["1D [ 1 ]","2D [ 2 ]","3D [ 1 ]"]);
+  await page.click(".b-length-card:nth-child(4) .b-remove");
+  await addShape(page,0);
+  assert.equal(await page.evaluate(() => document.activeElement.ariaLabel),"0D scalar");
+  assert.equal(await count(page),"[ 4 environments ]");
+  await page.click('[aria-label="Add shape group"]');
+  assert.ok(await page.$eval('[aria-label="Rank 0"]', el => el.disabled));
+  await page.keyboard.press("Escape");
+  await page.click('[aria-label="Remove scalar"]');
+  await page.click(review);
+  assert.deepEqual(await page.$$eval(".b-spec h2", els => els.map(el => el.textContent)),["123","11 × 11","5 × 5 × 5"]);
+  const spec = await download(page,directory);
+  assert.equal(spec.environments,3);
+  assert.deepEqual(spec.spaces.map(s => s.sizes.map(axis => axis.values)),[[[123]],[[11],[11]],[[5],[5],[5]]]);
+  await page.close();
+}
+
+async function shared(context, directory) {
   const page = await open(context, 1440, 900, true);
   await page.click(".b-boundary .b-slot");
   await page.click(".b-boundary .b-pick:nth-child(2)");
   await page.click(".b-boundary h2 button");
-  await page.click(".b-length h2 button");
-  await addLength(page,"range");
+  await page.click(".b-shape h2 button");
+  await addShape(page,1,"range");
   assert.deepEqual(await values(page),["","",""]);
   await page.keyboard.type("5");
-  await page.click(".b-length h2 button");
+  await page.click(".b-shape h2 button");
   await page.click(review);
   await page.waitForFunction(() => document.activeElement.ariaLabel === "To");
   await visible(page,".b-length-error");
   await page.keyboard.type("30");
   await page.keyboard.press("Enter");
   assert.deepEqual(await values(page),["5","30","1"]);
-  assert.equal(await count(page),"[ 0 environments ]");
-  assert.deepEqual(await shapes(page),[]);
-  await page.click(".b-rank h2 button");
-  for (const r of [1,2,3]) await addRank(page,r);
-  await page.click(".b-rank h2 button");
+  assert.equal(await count(page),"[ 26 environments ]");
+  assert.deepEqual(await shapes(page),["1D [ 26 ]"]);
+  await page.click(".b-group-dimensions button:nth-child(2)");
+  await page.click(".b-group-dimensions button:nth-child(3)");
   assert.deepEqual(await shapes(page),["1D [ 26 ]","2D [ 676 ]","3D [ 17,576 ]"]);
-  await addLength(page,"values");
+  await addShape(page,1);
   await page.keyboard.sendCharacter("5, 31");
   await page.keyboard.press("Enter");
-  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 729 ]","3D [ 19,683 ]"]);
+  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 676 ]","3D [ 17,576 ]"]);
   await page.focus('[aria-label="To"]');
   await page.keyboard.type("38");
   assert.deepEqual(await values(page),["5","38","1","5, 31"]);
@@ -247,20 +286,20 @@ async function pooled(context, directory) {
   await page.click('.b-shape-card[data-index="1"]');
   await page.click(inspect(2));
   await page.click('.b-shape-card[data-index="1"]');
-  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 728 ]","3D [ 19,682 ]"]);
+  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 675 ]","3D [ 17,575 ]"]);
   await page.click(".b-inspect-head button");
-  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 729 ]","3D [ 19,682 ]"]);
+  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 676 ]","3D [ 17,575 ]"]);
   await page.keyboard.down("Meta");
   await page.keyboard.press("z");
   await page.keyboard.up("Meta");
-  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 728 ]","3D [ 19,682 ]"]);
+  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 675 ]","3D [ 17,575 ]"]);
   await page.keyboard.down("Meta");
   await page.keyboard.down("Shift");
   await page.keyboard.press("z");
   await page.keyboard.up("Shift");
   await page.keyboard.up("Meta");
-  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 729 ]","3D [ 19,682 ]"]);
-  await page.click(".b-length h2 button");
+  assert.deepEqual(await shapes(page),["1D [ 27 ]","2D [ 676 ]","3D [ 17,575 ]"]);
+  await page.click(".b-shape h2 button");
   await page.click(".b-length-preview");
   assert.deepEqual(await values(page),["5","30","1","5, 31"]);
   await page.reload({waitUntil:"networkidle2"});
@@ -270,18 +309,17 @@ async function pooled(context, directory) {
   assert.deepEqual(await values(page),["5","30","1","5, 31"]);
   await page.click(review);
   const spec = await download(page,directory);
-  assert.equal(spec.environments,20438);
-  assert.deepEqual(spec.spaces[2].exclude,[[5,5,6]]);
-  assert.equal(spec.spaces[1].sizes[0].values.length,27);
+  assert.equal(spec.environments,18278);
+  assert.deepEqual(spec.spaces.find(s => s.axes.length === 4).exclude,[[5,5,6]]);
+  assert.equal(spec.spaces.find(s => s.axes.length === 3).sizes[0].values.length,26);
+  assert.deepEqual(spec.spaces.filter(s => s.axes.length === 2).map(s => s.sizes[0].values.length),[26,1]);
   await page.close();
 }
 
 async function large(context) {
   const page = await open(context, 1366, 768, true);
-  await page.click(".b-rank h2 button");
-  await addRank(page,3);
-  await page.click(".b-length h2 button");
-  await addLength(page,"range");
+  await page.click(".b-shape h2 button");
+  await addShape(page,3,"range");
   await page.keyboard.type("1");
   await page.keyboard.press("Tab");
   await page.keyboard.type("256");
@@ -316,7 +354,8 @@ async function run(test) {
 try {
   await run(lengthModes);
   await run(desktop);
-  await run(pooled);
+  await run(separate);
+  await run(shared);
   await run(large);
   await run(context => constants(context, 1366, 768, "0, 1, 2, 3, 4, 5"));
   assert.deepEqual(errors, []);

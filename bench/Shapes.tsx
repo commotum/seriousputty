@@ -56,7 +56,7 @@ export function GeneratedShapes({plan, excluded, change}: {
 
   return <section className="b-shapes" aria-label="Generated shapes">
     <div className="b-shapes-head">
-      <h2 className="ll-heading-6">Shapes</h2>
+      <h2 className="ll-heading-6">Preview</h2>
       <div className="b-tags" aria-live="polite">
         {fields.map(f => {
           const expanded = f === field;
