@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import type { Plan, Rank, Shapes } from "./space";
-import { boundaryLabel, includedShapes, scaleOf, shapeKey } from "./space";
+import { boundaryLabel, includedShapes, shapeKey } from "./space";
 import { BoundaryDiagram, boundaryMeaning, Shape } from "./Figures";
 
 const batchSize = 24;
@@ -43,18 +43,18 @@ export function Review({plan, download}: {plan: Plan; download: () => void}) {
       </div>
       <button className="b-download b-tag" disabled={!plan.environments} onClick={download}>Download JSON ↓</button>
     </div>
-    {!total && <p className="ll-container ll-body-md">Select a rank and include a shape to review.</p>}
+    {!total && <p className="ll-container ll-body-md">{plan.fields.length ? "Include a shape to review." : "Select a rank and add lengths for spatial ranks."}</p>}
     {Array.from({length:batches}, (_,i) =>
       <Results key={i} plan={plan} rank={rank} offset={i * batchSize} />)}
     {more && <div ref={end} aria-hidden="true" />}
   </section>;
 }
 
-const Results = memo(function Results({plan, rank, offset}: {plan: Plan; rank: Rank | null; offset: number}) {
+function ResultRows({plan, rank, offset}: {plan: Plan; rank: Rank | null; offset: number}) {
   const fields = plan.fields.filter(f => rank === null || rank === f.rank);
   return rowsAt(fields, offset).map(({field,shape}) => <div className="b-result ll-container ll-grid" key={shapeKey(shape)}>
       <div className="b-spec">
-        <Shape values={shape} scale={field.schedule ? scaleOf(field.schedule) : 1}/>
+        <Shape values={shape} scale={field.scale}/>
         <div><span>{field.rank}D</span>
           <h2 className="ll-heading-6">{shape.length ? shape.join(" × ") : "Scalar"}</h2></div>
       </div>
@@ -68,4 +68,6 @@ const Results = memo(function Results({plan, rank, offset}: {plan: Plan; rank: R
         </div>)}
       </div>
     </div>);
-});
+}
+
+const Results = memo(ResultRows);

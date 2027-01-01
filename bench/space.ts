@@ -8,31 +8,18 @@ export const policies = Object.keys(policyNames) as Policy[];
 export type Boundary = { policy: "constant"; value: number } | { policy: Exclude<Policy, "constant"> };
 export const axes = ["X", "Y", "Z"] as const;
 export type Rank = typeof ranks[number];
-export type SpatialRank = Exclude<Rank, 0>;
-export type Schedule = {
-  // The editor keeps creation order across ranks even when a rank is hidden.
-  order?: number;
-  axes: number[][];
-  // links[i] ties axis i + 1 to axis i. Unlinking restores its own list.
-  links: boolean[];
-  excluded: string[];
-};
 
+// Each card contributes lengths to the same pool. Keep a range's exact
+// bounds so e.g. 5 through 30 by 2 still ends at 30 when reopened.
+export type Length = {id: number; values: number[]; bounds?: string[]};
 export type Space = {
   ranks: Rank[];
   boundaries: Boundary[];
-  sizes: Record<SpatialRank, Schedule[]>;
+  lengths: Length[];
+  excluded: string[];
 };
 
-export const initialSpace: Space = {
-  ranks: [],
-  boundaries: [],
-  sizes: {1: [], 2: [], 3: []},
-};
-
-export function emptySchedule(rank: SpatialRank): Schedule {
-  return {axes:Array.from({length:rank}, () => []), links:Array(rank - 1).fill(false), excluded:[]};
-}
+export const initialSpace: Space = {ranks: [], boundaries: [], lengths: [], excluded: []};
 
 export function boundaryLabel(b: Boundary) {
   return b.policy === "constant" ? `Constant ${b.value}` : policyNames[b.policy];
@@ -94,7 +81,7 @@ function positiveInt(raw: string) {
 
 export function parseValues(text: string): number[] {
   const values = [...new Set(text.trim().split(/[,\s]+/).map(positiveInt))];
-  if (values.length > maxValues) throw new Error("Use at most " + maxValues + " values per axis.");
+  if (values.length > maxValues) throw new Error("Use at most " + maxValues + " values per card.");
   return values;
 }
 
@@ -102,117 +89,73 @@ export function rangeValues(from: string, to: string, step: string): number[] {
   const [a, b, delta] = [from, to, step].map(positiveInt);
   if (b < a) throw new Error("End must be at least the start.");
   const count = Math.floor((b - a) / delta) + 1;
-  if (count > maxValues) throw new Error("Use at most " + maxValues + " values per axis.");
+  if (count > maxValues) throw new Error("Use at most " + maxValues + " values per card.");
   return Array.from({ length: count }, (_, i) => a + i * delta);
 }
 
-export function groups(schedule: Schedule) {
-  const result: number[][] = [];
-  schedule.axes.forEach((_, i) => {
-    if (i && schedule.links[i - 1]) result[result.length - 1].push(i);
-    else result.push([i]);
-  });
-  return result;
-}
-
-export function scaleOf(schedule: Schedule) {
-  return Math.max(1, ...groups(schedule).map(g => Math.max(...schedule.axes[g[0]])));
+// Lists and ranges are combined *before* the product. Duplicate lengths
+// keep their first position, including across overlapping cards.
+export function lengthPool(lengths: Length[]) {
+  return [...new Set(lengths.flatMap(card => card.values))];
 }
 
 export function shapeKey(shape: number[]) {
   return shape.join("×");
 }
 
-// Mixed-radix indexing keeps a 3D sweep as three lists, even for millions of shapes.
-export function shapePlan(rank: Rank, schedule: Schedule | null) {
-  const sets = schedule ? groups(schedule).map(indices => ({
-    indices, options: schedule.axes[indices[0]],
-  })) : [];
-  const total = sets.reduce((n, set) => n * set.options.length, 1);
-  function shapeAt(index: number) {
+export function shapePlan(rank: Rank, lengths: number[], omissions: string[]) {
+  const total = lengths.length ** rank;
+  const index = new Map(lengths.map((value, i) => [value, i]));
+  const excluded = new Set<string>();
+  const skipped: number[] = [];
+  for (const key of omissions) {
+    if (!rank || excluded.has(key)) continue;
+    const shape = key.split("×").map(Number);
+    if (shape.length !== rank || !shape.every(n => index.has(n))) continue;
+    excluded.add(key);
+    skipped.push(shape.reduce((n, value) => n * lengths.length + index.get(value)!, 0));
+  }
+  skipped.sort((a, b) => a - b);
+
+  // Read any one tuple directly. Even a 256³ sweep only stores the lengths
+  // and the exceptions. The rightmost axis changes fastest.
+  function shapeAt(position: number) {
     const shape: number[] = [];
-    for (let i = sets.length - 1; i >= 0; i--) {
-      const { options, indices } = sets[i];
-      const value = options[index % options.length];
-      for (const axis of indices) shape[axis] = value;
-      index = Math.floor(index / options.length);
+    for (let i = rank - 1; i >= 0; i--) {
+      shape[i] = lengths[position % lengths.length];
+      position = Math.floor(position / lengths.length);
     }
     return shape;
   }
-
-  const excluded = new Set(schedule?.excluded.filter(key => {
-    const shape = key.split("×").map(Number);
-    return shape.length === rank && sets.every(({ options, indices }) =>
-      options.includes(shape[indices[0]]) && indices.every(i => shape[i] === shape[indices[0]]));
-  }));
-  const count = total - excluded.size;
-  function contains(shape: number[]) {
-    return sets.every(({options, indices}) => options.includes(shape[indices[0]]) &&
-      indices.every(i => shape[i] === shape[indices[0]])) && !excluded.has(shapeKey(shape));
-  }
-  return { rank, total, shapeAt, excluded, count, contains, schedule };
+  return {rank, total, count:total - excluded.size, shapeAt, excluded, skipped};
 }
 
-// Page through only the shapes that are in the project. Skip an entire block
-// directly when no shapes have been excluded.
-export function includedShapes(field: Shapes, skip: number, limit: number) {
+export function includedShapes(field: ReturnType<typeof shapePlan>, offset: number, limit: number) {
   const result: number[][] = [];
-  if (!field.count || skip >= field.count) return result;
-  const origin = field.excluded.size || field.overlaps.length ? 0 : skip;
-  skip -= origin;
-  for (let i = origin; i < field.total && result.length < limit; i++) {
+  if (offset >= field.count) return result;
+  let i = offset;
+  for (const skip of field.skipped) {
+    if (skip > i) break;
+    i++;
+  }
+  for (; i < field.total && result.length < limit; i++) {
     const shape = field.shapeAt(i);
-    if (field.excluded.has(shapeKey(shape)) || field.overlaps.some(p => p.contains(shape))) continue;
-    if (skip) skip--;
-    else result.push(shape);
+    if (!field.excluded.has(shapeKey(shape))) result.push(shape);
   }
   return result;
-}
-
-// Intersect the short axis lists instead of expanding all the shapes. A link
-// in either schedule requires equality on that pair of axes in the overlap.
-function intersection(a: Schedule, b: Schedule): Schedule {
-  const links = a.links.map((on,i) => on || b.links[i]);
-  const result = {axes: a.axes.map((): number[] => []), links, excluded: [...a.excluded, ...b.excluded]};
-  const constraints = [a,b].flatMap(s => groups(s).map(g => ({axis:g[0], values:s.axes[g[0]]})));
-  for (const group of groups(result)) {
-    const [first, ...rest] = constraints.filter(c => group.includes(c.axis));
-    result.axes[group[0]] = first.values.filter(v => rest.every(c => c.values.includes(v)));
-  }
-  return result;
-}
-
-// Count a shape only on its first appearance. The overlap regions can
-// themselves overlap, so subtract only the new part of each region.
-function contribution(rank: Rank, plan: ReturnType<typeof shapePlan>, previous: Schedule[]) {
-  let count = plan.count;
-  const overlaps: ReturnType<typeof shapePlan>[] = [];
-  if (plan.schedule) {
-    for (const other of previous) {
-      if (!count) break;
-      const shared = shapePlan(rank, intersection(plan.schedule, other));
-      if (!shared.count) continue;
-      if (shared.count === plan.count) return {count:0, overlaps:[shared]};
-      count -= contribution(rank, shared, overlaps.map(p => p.schedule!)).count;
-      overlaps.push(shared);
-    }
-  }
-  return {count, overlaps};
 }
 
 export function spacePlan(space: Space) {
   const choices = distinct(space.boundaries);
-  const fields = ranks.filter(r => space.ranks.includes(r)).flatMap(rank => {
-    const schedules = rank ? space.sizes[rank] : [];
+  const lengths = lengthPool(space.lengths);
+  const scale = lengths.reduce((max, n) => Math.max(max, n), 1);
+  const fields = ranks.filter(rank => space.ranks.includes(rank) && (!rank || lengths.length)).map(rank => {
+    const shapes = shapePlan(rank, lengths, space.excluded);
     const policies = rank === 0 ? [null] : choices;
-    return (rank ? schedules : [null]).map((schedule,i) => {
-      const shapes = shapePlan(rank, schedule);
-      const unique = contribution(rank, shapes, schedules.slice(0,i));
-      return {...shapes, ...unique, policies, environments:unique.count * policies.length};
-    });
+    return {...shapes, scale, policies, environments:shapes.count * policies.length};
   });
   return {
-    fields,
+    lengths, fields,
     shapes: fields.reduce((sum, f) => sum + f.count, 0),
     environments: fields.reduce((sum, f) => sum + f.environments, 0),
   };
@@ -220,53 +163,41 @@ export function spacePlan(space: Space) {
 export type Plan = ReturnType<typeof spacePlan>;
 export type Shapes = Plan["fields"][number];
 
-// Translate the original browser draft only on resume. New drafts and exports
-// use the types-3 names exclusively.
-export function restoreSpace(raw: string | null): Space | null {
-  if (!raw) return null;
-  try {
-    const {ranks, sizes, boundaries: names, constant, fixed} = JSON.parse(raw);
-    if (!Array.isArray(names) || !Array.isArray(ranks) || !sizes) return null;
-    const renamed: Record<string, Policy> = {
-      Fixed: "constant", Periodic: "wrap", Clamp: "edge", Reflective: "reflect",
-    };
-    const selected: Boundary[] = [];
-    for (const item of names) {
-      const old = typeof item === "string";
-      const policy: Policy = old ? renamed[item] ?? item.toLowerCase() : item?.policy;
-      if (!policies.includes(policy)) continue;
-      if (policy === "constant") {
-        const value = old ? constant ?? fixed ?? 0 : item.value;
-        if (validConstant(value)) selected.push({policy, value});
-      } else selected.push({policy});
-    }
-    // Earlier drafts stored a single schedule per rank, even when empty.
-    for (const rank of [1,2,3]) {
-      const old = sizes[rank];
-      if (!Array.isArray(old)) sizes[rank] = old.axes.some((a: number[]) => a.length) ? [old] : [];
-    }
-    const space: Space = {ranks, sizes, boundaries: distinct(selected)};
-    spacePlan(space);
-    return space;
-  } catch {
-    return null;
-  }
-}
-
-// Exports describe the active product, without dormant settings from unselected ranks.
+// Reuse the compact v2 export. Each spatial axis independently draws from
+// the same pool. A scalar has no spatial sizes and no boundary.
 export function specification(space: Space) {
   const plan = spacePlan(space);
   return {
     schema: "seriousputty.space.v2",
     environments: plan.environments,
-    spaces: plan.fields.filter(f => f.count).map(({ rank, policies, excluded, schedule }) => ({
+    spaces: plan.fields.filter(f => f.environments).map(({rank, policies, excluded}) => ({
       axes: dimensions(rank).map(a => a.toLowerCase()),
       coordinates: "cartesian",
       boundaries: policies,
-      sizes: !schedule ? [] : groups(schedule).map(indices => ({
-        axes: indices.map(i => axes[i].toLowerCase()), values: schedule.axes[indices[0]],
-      })),
+      sizes: axes.slice(0, rank).map(axis => ({axes:[axis.toLowerCase()], values:plan.lengths})),
       exclude: [...excluded].map(key => key.split("×").map(Number)),
     })),
   };
+}
+
+export function restoreSpace(raw: string | null): Space | null {
+  if (!raw) return null;
+  try {
+    const saved: Space = JSON.parse(raw);
+    if (!Array.isArray(saved.ranks) || !saved.ranks.every(r => ranks.includes(r)) ||
+        !Array.isArray(saved.boundaries) || !saved.boundaries.every(b => policies.includes(b.policy) &&
+          (b.policy !== "constant" || validConstant(b.value))) ||
+        !Array.isArray(saved.excluded) || !saved.excluded.every(key => typeof key === "string") ||
+        !Array.isArray(saved.lengths)) return null;
+    const ids = new Set<number>();
+    for (const card of saved.lengths) {
+      if (!Number.isSafeInteger(card.id) || ids.has(card.id) || !Array.isArray(card.values)) return null;
+      ids.add(card.id);
+      const values = card.bounds ? rangeValues(card.bounds[0],card.bounds[1],card.bounds[2]) : parseValues(card.values.join(","));
+      if (JSON.stringify(values) !== JSON.stringify(card.values)) return null;
+    }
+    return {...saved, boundaries:distinct(saved.boundaries)};
+  } catch {
+    return null;
+  }
 }

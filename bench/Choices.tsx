@@ -1,8 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { ToggleGroup } from "../site/src/components/collections";
 import { Input } from "../site/src/components/forms";
 import { boundaryLabel, dimensions, policies, policyNames, ranks, resolveBoundaries, startBoundary } from "./space";
-import type { Boundary, Policy, Rank } from "./space";
+import type { Boundary, Rank } from "./space";
 import { BoundaryDiagram, boundaryMeaning, Shape } from "./Figures";
 import { Gallery } from "./Gallery";
 import { useCards, type CardRow } from "./Cards";
@@ -27,15 +27,17 @@ function Remove({label, remove, active}: {label: string; remove: () => void; act
     onClick={remove}>×</button>;
 }
 
-function Picker({label, cancel, children}: {label: string; cancel: () => void; children: ReactNode}) {
+function Picker({label, cancel, children}: {
+  label: string; cancel: () => void; children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!;
     const active = node.querySelector<HTMLButtonElement>('.b-pick[aria-pressed="true"]');
     (active ?? node.querySelector<HTMLButtonElement>(".b-pick:enabled"))?.focus({preventScroll:true});
   }, []);
-  return <div ref={ref} className="b-picker"
-    onKeyDown={event => {
+  return <div ref={ref} className="b-picker">
+    <ToggleGroup className="b-picks" aria-label={label} onKeyDown={event => {
       if (event.key === "Escape") { cancel(); return; }
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
       event.preventDefault();
@@ -43,18 +45,18 @@ function Picker({label, cancel, children}: {label: string; cancel: () => void; c
       const index = choices.indexOf(document.activeElement as HTMLButtonElement);
       const step = event.key === "ArrowUp" ? -1 : 1;
       choices[(index + step + choices.length) % choices.length]?.focus();
-    }}>
-    <ToggleGroup className="b-picks" aria-label={label}>{children}</ToggleGroup>
-    <button type="button" aria-label="Cancel" className="b-remove" onClick={cancel}>×</button>
+    }}>{children}</ToggleGroup>
+    <button type="button" aria-label="Cancel" className="b-remove" onClick={cancel}
+      onKeyDown={event => { if (event.key === "Escape") cancel(); }}>×</button>
   </div>;
 }
 
-export function RankPicker({options = ranks, selected = [], current, choose, cancel}: {
-  options?: readonly Rank[]; selected?: Rank[]; current?: Rank;
+function RankPicker({selected, current, choose, cancel}: {
+  selected: Rank[]; current?: Rank;
   choose: (r: Rank) => void; cancel: () => void;
 }) {
   return <Picker label="Choose rank" cancel={cancel}>
-    {options.map(r => <button type="button" className="b-pick ll-add-tag" key={r}
+    {ranks.map(r => <button type="button" className="b-pick ll-add-tag" key={r}
       aria-pressed={current === r} aria-label={"Rank " + r} disabled={selected.includes(r)}
       onClick={() => choose(r)}>{r}D</button>)}
   </Picker>;
@@ -95,6 +97,7 @@ export function RankCards({selected, change, ...row}: CardRow & {
 export function BoundaryCards({items, change, ...row}: CardRow & {
   items: Boundary[]; change: (next: Boundary[]) => void;
 }) {
+  const feedback = useId();
   const {cards, add, current} = useCards(row, items);
   return <Gallery key={row.compact ? "preview" : "editor"} label="Boundaries" current={current}>
     {cards.map(({item, slot, index, show, replace, cancel}) => {
@@ -121,8 +124,9 @@ export function BoundaryCards({items, change, ...row}: CardRow & {
         const entry = form?.kind === "constant" ? form : null;
         const text = entry?.text ?? original;
         const value = Number(text.trim().split(/[,\s]+/)[0]);
+        const errorId = feedback + (slot ? "-draft-" + slot.id : "-saved-" + index);
         function finish() {
-          if (!entry || !text.trim()) return;
+          if (!entry || (!item && !text.trim())) return;
           const result = resolveBoundaries({...startBoundary(items, item ? index : null), input:text});
           if (result.error) { show({...entry, error:result.error}); return; }
           // The resolver returns a dense list. Insert the new values where
@@ -131,18 +135,19 @@ export function BoundaryCards({items, change, ...row}: CardRow & {
           const count = result.items.length - items.length + Number(!!item);
           save(...result.items.slice(start, start + count));
         }
-        return <div key={key} data-card={item && boundaryLabel(item)} className="b-option b-boundary-card">
+        return <div key={key} data-card={item && boundaryLabel(item)} data-editing={entry ? "" : undefined} className="b-option b-boundary-card">
           <button type="button" className="b-face" title={boundaryMeaning.constant}
             aria-label={original ? "Change type of Constant " + original : "Choose boundary type"}
             onMouseDown={event => event.preventDefault()} onClick={() => show({kind:"picker"})}>
             <BoundaryDiagram boundary={{policy:"constant",value}} pending={!text.trim() || !Number.isFinite(value)} />
           </button>
-          <label className="b-caption b-constant">
+          <label className="b-caption b-constant" htmlFor={errorId + "-input"}>
             Constant
             <Input className="b-value ll-add-tag" size={Math.max(1, text.length)} inputMode="decimal"
               aria-label={original ? "Constant " + original + " value" : "Constant value"}
-              spellCheck={false} autoComplete="off" placeholder="–" autoFocus={!!entry}
-              aria-invalid={!!entry?.error} value={text} onFocus={event => event.target.select()}
+              spellCheck={false} autoComplete="off" placeholder="–" id={errorId + "-input"}
+              aria-invalid={!!entry?.error} aria-describedby={entry?.error ? errorId : undefined}
+              value={text} onFocus={event => event.target.select()}
               onChange={event => show({kind:"constant", text:event.target.value})}
               onBlur={finish} onKeyDown={event => {
                 if (event.nativeEvent.isComposing) return;
@@ -153,7 +158,7 @@ export function BoundaryCards({items, change, ...row}: CardRow & {
                 }
               }} />
           </label>
-          {entry?.error && <span role="alert" className="b-error">{entry.error}</span>}
+          {entry?.error && <span role="alert" id={errorId} className="b-error">{entry.error}</span>}
           <Remove active label={original ? "Constant " + original : "draft"}
             remove={() => original ? save() : cancel()} />
         </div>;
@@ -162,10 +167,11 @@ export function BoundaryCards({items, change, ...row}: CardRow & {
       const label = boundaryLabel(item);
       return <div key={key} data-card={item && boundaryLabel(item)} className="b-option b-boundary-card">
         <button type="button" className="b-face" title={boundaryMeaning[item.policy]}
-          aria-description={boundaryMeaning[item.policy]}
+          aria-describedby={feedback + "-meaning-" + index}
           aria-label={(row.compact ? "Expand " : "Change type of ") + label}
           onClick={() => show({kind:"picker"})}>
           <BoundaryDiagram boundary={item} />
+          <span hidden id={feedback + "-meaning-" + index}>{boundaryMeaning[item.policy]}</span>
           {item.policy === "constant"
             ? <span className="b-caption b-constant">Constant <span className="b-value">{item.value}</span></span>
             : <span className="b-caption">{label}</span>}

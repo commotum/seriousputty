@@ -1,20 +1,34 @@
 # Bench
 
 Run the site following the [root guide](../README.md) and open [Bench](http://localhost:3000/bench/).
-The editor plans Cartesian environments for ANKOS. New spaces start with Boundary expanded and a single dashed **+**. Rank and Shape start folded. No values are selected. Each edit saves the current space in this browser.
-To continue the last saved space, choose **Resume last space** in the menu before making a new edit.
+The editor plans Cartesian environments for ANKOS. New spaces start with Boundary expanded and a single dashed **+**. Rank and Length start folded. No values are selected. Each edit saves the current space in this browser.
+To continue the last saved space, choose **Resume last space** in the menu. If you start editing a new space, the previous one stays available in that tab until you resume it or reload.
 The menu has Undo, Redo, Reset space and Download space JSON. Reset can be undone.
 
 ## Space
 
-- The editor stays aligned with the menu through three occupied squares. The fourth starts widening it, and eight fill the site grid. The dashed **+** does not count. Each schedule counts as two squares, independent of how many shapes it generates. The divider spans the screen. Folded squares span one site column and open squares span two. Below 700px they span two and three columns respectively. The gap between squares is the site gutter. Adding selections keeps each card the same size. Folded rows show only saved selections, aligned to the right. Empty folded rows show just the heading and disclosure control. Opening an empty row shows the dashed **+**. A partial card at either edge indicates more to see in that direction. Swipe, scroll horizontally, Shift-scroll or drag to browse a row. Open a row with the heading or disclosure control to edit the larger cards below. The tags beside Space isolate one row.
-- Click the dashed **+** to create a card. The next **+** remains visible while more cards can be added. The strip scrolls just far enough to reveal the new card. Fill cards in any order. They keep their places in the row, including after a paste. **×** or Escape dismisses an individual picker. Clicking outside the row, tabbing to a different row, or collapsing the row clears empty cards. Scrolling and moving between cards leave them in place.
+- The editor starts at the width of the menu. It grows with the widest row, including the dashed **+**. Each input takes one square. Cards wrap when they reach the site margins. Folded rows show saved selections. Click a heading to open a row or click a preview to go directly to that card. The tags beside Space isolate one row.
+- Click the dashed **+** to create a card. The page scrolls behind the floating Build and Review controls. When a row wraps, Bench keeps the active card in view and shows the next **+** and following headings when they fit. Fill cards in any order. They keep their places in the row, including after a paste. **×** or Escape dismisses a picker. Clicking outside the row, tabbing to a different row, or collapsing the row clears empty cards. Scrolling and moving between cards leave them in place.
 - For **Constant**, type a number and press Enter or leave the input. Pasting a list such as `0, 1, 2` inserts three independent entries in that position. Click the diagram to change the boundary type. Invalid input remains available for correction. Only valid entries enter the saved space and undo history.
 - Pick spatial ranks from 0D to 3D. Time is always present. The scalar has no spatial boundary or size.
-- Each **Shape** card describes one schedule for a spatial rank. You can add several schedules for the same rank. A new schedule joins the saved space when you enter its first axis lengths. If its spatial rank is not yet active, this adds the rank too.
-- Enter lengths as a list, or switch an axis to **Range** and specify From, To and Step. Each axis supports 256 distinct positive lengths. Link adjacent axes to share values. Unlinking restores their independent lists.
-- Click a schedule’s count to inspect individual shapes and exclude or restore them. Focus the generated strip and press Home or End to jump to either end. Each card counts its own included shapes. Review and the total count each distinct shape once per rank, even if different schedules generate it. Only valid, complete shapes contribute environments.
-- **Review** shows the included shapes and boundary options, loading additional rows as you scroll. Each spatial shape contributes one environment per boundary.
+- **Length** opens directly in **Values**. Enter comma- or space-separated positive integers, or choose **Range** at the bottom of the card for From, To and Step. Step defaults to one once both endpoints are valid. Each card supports up to 256 distinct lengths. Escape cancels the current edit. Review and Download return to an invalid input, even inside a folded row.
+- Switching to **Values** shows the individual lengths in a range. Switching to **Range** fills the fields when the values form a single increasing, evenly spaced sequence. Otherwise, the range starts blank and the existing values stay selected until you enter a valid replacement.
+
+### Generated shapes
+
+The Length row combines all lists and ranges into one set, keeping the first occurrence of each length. Every spatial axis independently draws from that set. For example, entering 8 on one card and 12 on another generates 8 × 8, 8 × 12, 12 × 8 and 12 × 12 for 2D.
+
+A single range from 5 through 30 with step 1 provides 26 lengths.
+
+| Rank | Included shapes before exclusions |
+| --- | ---: |
+| 1D | 26 |
+| 2D | 676 |
+| 3D | 17,576 |
+
+Choose a rank count beside **Shapes** to view the results. Use the arrows, scroll or drag to browse. With a shape focused, use Left, Right, Home or End. Escape closes the strip. Click a shape to exclude or restore that exact ordered tuple. **Include all** restores the visible rank's current set. Changing ranks or lengths preserves exclusions for shapes that can reappear.
+
+Each included spatial shape pairs with every boundary choice. A selected scalar contributes one environment regardless of lengths or boundaries. **Review** shows the resulting combinations in batches and can filter by rank. Sampling weights and training budgets are separate decisions.
 
 ### Boundary
 
@@ -36,13 +50,16 @@ Thin vertical lines mark the mirror axes. **Reflect** mirrors through the center
 
 ## Export and implementation
 
-[space.ts](space.ts) resolves the same combinations for Build, Review and the download. It computes shapes by index so the browser only draws a batch at a time. [Bench.tsx](Bench.tsx) owns the selections. [Disclosure.tsx](Disclosure.tsx) contains the local copy of the Work row motion. [Sizes.tsx](Sizes.tsx) renders schedules and the optional shape previews. [Cards.ts](Cards.ts) keeps unfinished slots separate from saved selections. [Choices.tsx](Choices.tsx) handles the rank and boundary editors and their card galleries. [SizeEditor.tsx](SizeEditor.tsx) edits the axes and links on each schedule. [Gallery.tsx](Gallery.tsx) uses the [Work index scrolling behavior](../site/src/replica-kit/project-scroll.ts) and draws a moving window of generated shapes. [Review.tsx](Review.tsx) displays the product. [Figures.tsx](Figures.tsx) draws the spatial and boundary diagrams. The [site route](../site/app/bench/page.tsx) supplies the site’s styles and runtime.
+[space.ts](space.ts) resolves the same combinations for Build, Review and the download. It computes shapes by index so the browser only draws a batch at a time. [Bench.tsx](Bench.tsx) owns the selections. [Disclosure.tsx](Disclosure.tsx) moves the following headings before revealing the inputs and keeps the active card in view. [Shapes.tsx](Shapes.tsx) renders the generated counts and shape inspector. [Cards.ts](Cards.ts) keeps unfinished slots separate from saved selections. [Choices.tsx](Choices.tsx) handles rank and boundary choices. [Lengths.tsx](Lengths.tsx) edits the length cards. [Gallery.tsx](Gallery.tsx) wraps input cards and uses [Work index scrolling](../site/src/replica-kit/project-scroll.ts) for the generated shapes. [Review.tsx](Review.tsx) displays the product. [Figures.tsx](Figures.tsx) draws the spatial and boundary diagrams. The [site route](../site/app/bench/page.tsx) supplies the site’s styles and runtime.
 
-`space.json` is a compact Bench plan with schema `seriousputty.space.v2`. The policy names are `constant`, `wrap`, `edge`, `reflect` and `symmetric`. Each `constant` entry carries its own numeric `value`. Resuming an older browser draft translates the boundary names and keeps its selections. Each entry in `spaces` specifies ordered axes, Cartesian coordinates, boundary options, grouped sizes and excluded spatial tuples. Entries with the same rank form a set union. Take one length per group, repeat it on every axis in that group, skip excluded tuples and pair the rest with each boundary. Only 0D exports a null boundary because a scalar has no spatial edge. Unselected ranks and hidden lists are omitted.
+`space.json` is a compact Bench plan with schema `seriousputty.space.v2`. The policy names are `constant`, `wrap`, `edge`, `reflect` and `symmetric`. Each `constant` entry carries its own numeric `value`. Each entry in `spaces` contains the ordered axes, Cartesian coordinates, boundary options, per-axis sizes and excluded spatial tuples. Each spatial axis gets its own copy of the same length set. Skip the excluded tuples before pairing the rest with each boundary. Only 0D exports a null boundary.
+
+The Length editor saves browser drafts under `seriousputty.bench.space.v2`. Drafts with separate axis schedules or equality rules remain in the old key. This preview keeps the two formats separate because combining old schedules can add unintended shapes.
 
 This plan stops before alphabet, neighborhood, rule, seed and episode generation. The time window comes from ANKOS `program.history`. A PE training manifest also needs sampling, splits and budgets.
 
 Run `node tests/bench.test.mjs` from `site/` for the model tests, or `npm test` for the site build and suite.
+With the site running, `npm run qa:bench` tests motion, layout, editing, shape navigation and the JSON download at laptop widths in Chrome. Set `LOCAL_BASE_URL` to the site origin if it differs from `http://localhost:3000` and `CHROME_PATH` if Chrome is installed outside `/usr/bin/google-chrome`.
 
 The [V1 archive](../archive/bench/v1/README.md) preserves the first interactive cards and editor.
 

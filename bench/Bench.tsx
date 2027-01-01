@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type Ref } from "react";
 import { MenuBar } from "../site/src/components/site-shell";
 import { initialSpace, restoreSpace, spacePlan, specification } from "./space";
-import type { Space } from "./space";
-import { Disclosure } from "./Disclosure";
+import type { Plan, Space } from "./space";
+import { Disclosure, revealInPane } from "./Disclosure";
 import { Gallery } from "./Gallery";
 import { Shape } from "./Figures";
 import { BoundaryCards, RankCards, samples } from "./Choices";
 import { added, leave, type CardRow, type Slot } from "./Cards";
-import { ShapeCards } from "./Sizes";
+import { LengthCards } from "./Lengths";
+import { GeneratedShapes } from "./Shapes";
 import { Review } from "./Review";
 
-const storageKey = "seriousputty.bench.space.v1";
-const fields = ["Boundary", "Rank", "Shape"] as const;
+const storageKey = "seriousputty.bench.space.v2";
+const fields = ["Boundary", "Rank", "Length"] as const;
 type Field = typeof fields[number];
 type Rows = Record<Field, Slot[]>;
-const blankRows: Rows = {Boundary:[], Rank:[], Shape:[]};
+const blankRows: Rows = {Boundary:[], Rank:[], Length:[]};
 
 function leaveRows(rows: Rows, keep?: string) {
   let next = rows;
@@ -73,8 +74,9 @@ function BenchMenu({ actions }: {actions: Record<string, (() => void) | null>}) 
 
 type Edit = (next: Space, group?: string) => void;
 
-function SpaceEditor({space, edit, rows, setRows}: {
-  space: Space; edit: Edit; rows: Rows; setRows: React.Dispatch<React.SetStateAction<Rows>>;
+function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
+  validate: Ref<() => boolean>;
+  space: Space; plan: Plan; edit: Edit; rows: Rows; setRows: React.Dispatch<React.SetStateAction<Rows>>;
 }) {
   const [open, setOpen] = useState(true);
   const [focus, setFocus] = useState<Field | null>(null);
@@ -85,9 +87,9 @@ function SpaceEditor({space, edit, rows, setRows}: {
   useEffect(() => {
     if (!hasDrafts) return;
     function outside(event: Event) {
-      const field = event.target instanceof Element
-        ? event.target.closest<HTMLElement>(".b-field")?.dataset.field : undefined;
-      setRows(prev => leaveRows(prev, field));
+      const target = event.target instanceof Element ? event.target : null;
+      const field = target?.closest<HTMLElement>(".b-field")?.dataset.field;
+      setRows(prev => leaveRows(prev,field));
     }
     function tab(event: KeyboardEvent) {
       if (event.key === "Tab") document.addEventListener("focusin", outside, {once:true});
@@ -109,20 +111,35 @@ function SpaceEditor({space, edit, rows, setRows}: {
   const saved = {
     Boundary: space.boundaries.length,
     Rank: space.ranks.length,
-    Shape: space.ranks.reduce<number>((n, rank) => n + (rank ? space.sizes[rank].length : 0), 0),
+    Length: space.lengths.length,
   };
   function reveal(name: Field) {
     setFolded(prev => prev.filter(f => f !== name));
   }
-  // The trailing + is a hint in the gutter once three squares are in use.
-  // Grow from the fourth square, easing onto the full grid at eight.
+  // A partially entered range can be inside a folded or filtered row.
+  // Reveal its real input before directing Review or Download to the error.
+  useImperativeHandle(validate, () => () => {
+    const name = fields.find(f => rows[f].some(({form}) => "error" in form && form.error));
+    if (!name) return true;
+    setOpen(true);
+    if (focus !== name) setFocus(null);
+    reveal(name);
+    requestAnimationFrame(() => {
+      const invalid = document.getElementById("b-" + name)?.querySelector<HTMLInputElement>(
+        'input[aria-invalid="true"], input:invalid');
+      if (!invalid) return;
+      invalid.checkValidity();
+      invalid.focus({preventScroll:true});
+      revealInPane(invalid.closest<HTMLElement>(".b-option") ?? invalid);
+    });
+    return false;
+  });
+
+  // Reserve the add button as a real control. Folding should not move the
+  // other titles sideways, so count the saved editors at their open widths.
   const count = (name: Field) => saved[name] + (folded.includes(name) ? 0 : added(rows[name]));
-  // A schedule spans two squares, but its initial rank picker only uses one.
-  const shapes = 2 * count("Shape") - rows.Shape.filter(s => s.form.kind === "picker").length;
-  const longest = Math.max(count("Boundary"), count("Rank"), shapes);
-  const t = Math.min(1, Math.max(0, (longest - 3) / 5));
-  const growth = t * (1 + t * (1 - t));
-  return <Disclosure open={open} className="b-config" aria-label="Space" style={{"--bench-growth":growth} as CSSProperties}>
+  const columns = Math.max(count("Boundary") + 1, Math.min(4, count("Rank") + 1), count("Length") + 1);
+  return <Disclosure open={open} className="b-config" aria-label="Space" style={{"--bench-columns":columns} as CSSProperties}>
     <div className="b-head ll-grid" data-compact={!open}>
       <h1 className="ll-heading-6">
         <button onClick={expand} aria-expanded={open} aria-controls="b-space">Space</button>
@@ -161,7 +178,7 @@ function SpaceEditor({space, edit, rows, setRows}: {
           update: slots => setRows(prev => ({...prev, [name]:slots})),
         };
         return <Disclosure open={!compact} key={name} className={"b-field ll-grid b-" + name.toLowerCase()}
-          data-field={name} data-compact={compact} hidden={focus !== null && name !== focus}>
+          data-field={name} hidden={focus !== null && name !== focus}>
           <h2 className="ll-heading-6">
             <button aria-expanded={!compact} aria-controls={"b-" + name} onClick={fold}>{name}</button>
           </h2>
@@ -172,10 +189,13 @@ function SpaceEditor({space, edit, rows, setRows}: {
               change={boundaries => edit({...space, boundaries})} /> :
               name === "Rank" ? <RankCards {...row} selected={space.ranks}
                 change={ranks => edit({...space, ranks})} /> :
-              <ShapeCards {...row} space={space} change={edit} />}
+              <LengthCards {...row} lengths={space.lengths}
+                change={(lengths, group) => edit({...space, lengths}, group)} />}
           </div>
         </Disclosure>;
       })}
+      {focus !== "Boundary" && <GeneratedShapes plan={plan} excluded={space.excluded}
+        change={excluded => edit({...space, excluded})} />}
     </div>
   </Disclosure>;
 }
@@ -197,7 +217,8 @@ export function Bench() {
   const [project, setProject] = useState(0);
   const [review, setReview] = useState(false);
   const saved = useSyncExternalStore(subscribe, savedSpace, () => null);
-  const previous = useMemo(() => draft ? null : restoreSpace(saved), [draft, saved]);
+  const [resume, setResume] = useState<Space | null>(null);
+  const previous = useMemo(() => draft ? resume : restoreSpace(saved), [draft, resume, saved]);
   const scroller = useRef<HTMLDivElement>(null);
   const offset = useRef(0);
   const {before, current:space, after} = draft ?? {before:[], current:initialSpace, after:[]};
@@ -211,6 +232,9 @@ export function Bench() {
   const typing = useRef<string | undefined>(undefined);
   function edit(next: Space, group?: string) {
     if (JSON.stringify(space) === JSON.stringify(next)) return;
+    // A first selection in the blank editor should not remove the option
+    // to resume the space that was saved when this tab opened.
+    if (!draft && previous !== next) setResume(previous);
     const merge = group !== undefined && group === typing.current;
     typing.current = group;
     setDraft({before:merge ? before : [...before.slice(-49),space], current:next, after:[]});
@@ -222,8 +246,10 @@ export function Bench() {
   }
   const undo = before.length ? () => restore({before:before.slice(0,-1),current:before[before.length-1],after:[space,...after]}) : null;
   const redo = after.length ? () => restore({before:[...before,space],current:after[0],after:after.slice(1)}) : null;
+  const validate = useRef<() => boolean>(null);
   function switchView(next: boolean) {
     if (next === review) return;
+    if (next && validate.current?.() === false) return;
     if (next) offset.current = scroller.current?.scrollTop || 0;
     setRows(prev => leaveRows(prev));
     setReview(next);
@@ -244,8 +270,8 @@ export function Bench() {
   });
   return <div className="bench replica-shell" data-theme="dark">
     <BenchMenu actions={{
-      ...(previous && (previous.ranks.length || previous.boundaries.length)
-        ? {"Resume last space": () => { setRows(blankRows); edit(previous); switchView(false); }} : {}),
+      ...(previous && (previous.ranks.length || previous.boundaries.length || previous.lengths.length)
+        ? {"Resume last space": () => { setRows(blankRows); edit(previous); setResume(null); switchView(false); }} : {}),
       Undo: undo, Redo: redo,
       "Reset space": draft ? () => {
         switchView(false);
@@ -253,9 +279,9 @@ export function Bench() {
         setRows(blankRows);
         setProject(n => n + 1);
       } : null,
-      "Download space JSON": plan.environments ? () => download(space) : null}} />
+      "Download space JSON": plan.environments ? () => { if (validate.current?.()) download(space); } : null}} />
     <main className="ll-scroller b-page" ref={scroller} onBlurCapture={() => { typing.current = undefined; }}>
-      <div hidden={review}><SpaceEditor key={project} space={space} edit={edit} rows={rows} setRows={setRows} /></div>
+      <div hidden={review}><SpaceEditor key={project} space={space} plan={plan} edit={edit} validate={validate} rows={rows} setRows={setRows} /></div>
       {review && <Review plan={plan} download={() => download(space)} />}
     </main>
     <nav className="b-bar" aria-label="Bench views">
