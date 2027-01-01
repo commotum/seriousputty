@@ -62,6 +62,42 @@ async function constants(context, width, height, values) {
   await page.close();
 }
 
+async function addAfterConstant(context) {
+  const page = await open(context, 1440, 820);
+  const plus = ".b-boundary .b-slot";
+  const track = ".b-boundary .b-track";
+  await page.click(".b-tags button:nth-child(2)");
+  await page.waitForFunction(() => !document.querySelector(".b-boundary").getAnimations().length);
+  await page.click(plus);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("7");
+  const start = await page.$eval(track, el => el.firstElementChild.getBoundingClientRect().left);
+  await page.click(plus);
+  const frames = await page.$eval(track, el => {
+    const card = el.querySelector('[data-card="Constant 7"]');
+    const picker = el.querySelector(".b-picker");
+    const slides = [...card.getAnimations(), ...picker.getAnimations()];
+    const gap = parseFloat(getComputedStyle(el).columnGap);
+    const frames = [0, 80, 180, 550].map(time => {
+      for (const slide of slides) { slide.pause(); slide.currentTime = time; }
+      const {left, right} = card.getBoundingClientRect();
+      return {left, error:Math.abs(picker.getBoundingClientRect().left - right - gap)};
+    });
+    slides.forEach(slide => slide.finish());
+    return frames;
+  });
+  assert.ok(Math.abs(frames[0].left - start) < 1 && frames[0].left > frames.at(-1).left);
+  assert.ok(frames.every(f => f.error < 1), "Constant slides with the picker without pressing Enter");
+  // A list expands only after the click. The new picker follows all the values.
+  await page.keyboard.press("Enter");
+  await page.keyboard.sendCharacter("-1, 0.5");
+  await page.click(plus);
+  assert.deepEqual(await page.$$eval(track + " > [data-card]", cards => cards.map(c => c.dataset.card)),
+    ["Constant 7", "Constant -1", "Constant 0.5"]);
+  assert.ok(await page.$(track + " > .b-picker:nth-child(4) .b-pick:focus"));
+  await page.close();
+}
+
 async function motion(page) {
   await page.click(".b-axes h2 button");
   await page.waitForFunction(() => !document.querySelector(".b-axes").getAnimations().length);
@@ -136,11 +172,14 @@ async function resize(context) {
         for (const t of [0,80,180,300,550]) {
           for (const animation of animations) animation.currentTime = t;
           const cards = [...row.querySelector(".b-track").children];
+          const sign = rect(config.querySelector(".b-head .b-sign"));
           frames.push({
             left:rect(row.querySelector("h2")).left,
             next:rect(config.querySelector(".b-boundary h2")).top,
             outside:cards.map(rect).some(box => box.left < 0 || box.right > innerWidth),
             lines:new Set(cards.map(card => card.offsetTop)).size,
+            underSign:document.elementsFromPoint(sign.right - 2, sign.top + sign.height / 2)
+              .some(el => el.matches(".b-mini")),
           });
         }
       }
@@ -160,16 +199,17 @@ async function resize(context) {
     await change(".b-axes .b-picker .b-remove");
     const fold = await change(".b-axes .b-sign", true);
     const compact = width();
-    await change(".b-head .b-sign");
+    const collapse = await change(".b-head .b-sign", true);
     const closed = width();
     await change(".b-head .b-sign");
     await change(".b-axes .b-sign");
     const reopened = width();
     const remove = await change(".b-axes-card:nth-child(2) .b-remove", true);
-    return {initial, grow, full, wrap, fold, compact, closed, reopened, remove};
+    return {initial, grow, full, wrap, fold, compact, collapse, closed, reopened, remove};
   });
   const {initial, grow, full, wrap, fold, compact, closed, reopened, remove} = result;
   assert.ok(initial <= closed && closed < compact && compact < full);
+  assert.ok(result.collapse.every(frame => !frame.underSign), "Space previews stay clear of the moving +");
   assert.equal(reopened,full);
   assert.ok(grow[0].left > grow[1].left && grow[1].left > grow.at(-1).left);
   for (const frames of [fold,remove])
@@ -329,6 +369,7 @@ async function run(test) {
 
 try {
   await run(resize);
+  await run(addAfterConstant);
   await run(desktop);
   await run(custom);
   await run(history);

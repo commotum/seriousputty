@@ -8,13 +8,26 @@ import { Gallery } from "./Gallery";
 import { useCards, type CardRow } from "./Cards";
 
 export function AddSlot({label, add}: {label: string; add: () => void}) {
+  const addAfterBlur = useRef(false);
+  useLayoutEffect(() => {
+    if (!addAfterBlur.current) return;
+    addAfterBlur.current = false;
+    add();
+  });
+
   return <button type="button" className="b-slot" aria-label={label} title={label}
-    // A pasted list can expand into several cards on blur. Let the new
-    // picker take focus after the click, so the + stays under the pointer.
+    // A pasted list can expand on blur. Keep the + in place until click.
     onMouseDown={event => {
       if (event.currentTarget.parentElement?.querySelector(".b-value:focus")) event.preventDefault();
     }}
-    onClick={() => add()}>
+    onClick={event => {
+      const input = event.currentTarget.parentElement?.querySelector<HTMLInputElement>("[data-editing] .b-value:focus");
+      if (!input?.value.trim()) return add();
+      // Focus + to commit the Constant without refocusing its replacement.
+      // Add to the saved row before paint so its card keeps the whole slide.
+      addAfterBlur.current = true;
+      event.currentTarget.focus({preventScroll:true});
+    }}>
     <span aria-hidden="true">+</span>
   </button>;
 }

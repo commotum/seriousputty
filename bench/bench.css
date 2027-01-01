@@ -95,7 +95,7 @@
   white-space: nowrap; padding: .5rem; margin: -.5rem; line-height: 1.8;
 }
 .b-sign:hover, .b-field h2 button:hover, .b-head h1 button:hover { color: var(--quiet); }
-.b-mini { display: grid; place-items: center; }
+.b-mini { display: grid; place-items: center; width: var(--strip); }
 .b-mini svg { width: 75%; }
 .b-field-content {
   min-width: 0; grid-column: 1 / -1;
@@ -119,6 +119,22 @@
 [data-compact=true] .b-track { justify-content: flex-end; }
 .b-field { grid-auto-rows: max-content; align-content: start; }
 .b-config .b-head { grid-auto-rows: max-content; align-content: start; }
+/* The Space summary shares one line with its controls. Only the thumbnails
+   wrap, so a long selection can never push the whole gallery below Space. */
+.b-config:has(.b-mini) {
+  --card-gap: .625rem;
+  --preview: 3.25rem;
+  padding-inline: var(--ll-grid-margin);
+}
+.b-config .b-head:has(.b-mini) {
+  width: fit-content;
+  min-width: min(var(--menu-width), 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  grid-template-columns: calc(var(--sign) - .75rem) max-content 2rem minmax(0, 1fr);
+  column-gap: .75rem;
+}
+.b-head[data-compact=true] .b-field-content { grid-column: 4; grid-row: 1; }
 .b-review { animation: b-enter .32s var(--replica-ease-out); }
 @keyframes b-enter { from { opacity: 0; transform: translateY(.375rem); } }
 
@@ -278,6 +294,11 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   .b-page { padding-top: 5.5rem; }
   .b-config .b-head { grid-template-columns: calc(var(--sign) - 1rem) minmax(0, 1fr) 2rem; }
   .b-config .b-head .b-sign { grid-column: 3; justify-self: end; }
+  .b-config:has(.b-mini) { --preview: 2.75rem; --card-gap: .375rem; }
+  .b-config .b-head:has(.b-mini) {
+    grid-template-columns: max-content max-content 2rem minmax(0, 1fr);
+    column-gap: .625rem;
+  }
   .b-track .b-remove { width: 1.75rem; height: 1.75rem; }
   .b-caption { bottom: .65em; }
   .b-picks { grid-auto-rows: min(1.625rem, calc((var(--strip) - 1.5rem) / var(--rows, 5))); }

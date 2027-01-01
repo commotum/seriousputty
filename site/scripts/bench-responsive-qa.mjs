@@ -61,6 +61,14 @@ async function layout(page, state) {
     }
     for (const row of visible(".b-head, .b-field, .b-result, .b-bar, .b-policies"))
       separate([...row.children].filter(el => el.getClientRects().length));
+    const previews = visible(".b-mini");
+    if (previews.length) {
+      const heading = bounds(document.querySelector(".b-head h1"));
+      const sign = bounds(document.querySelector(".b-head .b-sign"));
+      if (Math.abs(bounds(previews[0]).top - heading.top) > 1 ||
+          previews.some(el => bounds(el).left < sign.right - 1))
+        problems.push("Space previews must start beside the heading and wrap to the right of the toggle");
+    }
     // Check the automatic reveal before the next pointer action can scroll.
     const overlays = visible(".replica-menu, .b-bar");
     for (const el of visible(".b-pick:enabled, input:focus, [role=alert]")) {
@@ -114,6 +122,10 @@ async function exercise(page, touch) {
 
   await count(0);
   await layout(page, "empty editor");
+  await press(".b-head .b-sign");
+  assert.equal(await page.$(".b-mini"), null);
+  await layout(page, "empty folded space");
+  await press(".b-head .b-sign");
   await press(review);
   assert.equal(await page.$eval(".b-download", el => el.disabled), true);
   await layout(page, "empty review");
@@ -128,6 +140,12 @@ async function exercise(page, touch) {
   for (const option of ["0", "1", "2", "3", "n", "v"]) {
     await press(addAxis);
     await press('.b-pick[data-axes="' + option + '"]');
+    if (option === "0") {
+      await press(".b-head .b-sign");
+      assert.equal((await page.$$(".b-mini")).length, 1);
+      await layout(page, "folded space with one axis");
+      await press(".b-mini");
+    }
     if (option === "n") {
       await enter("1");
       assert.match(await text("[role=alert]"), /already selected/);
@@ -159,7 +177,8 @@ async function exercise(page, touch) {
   assert.match(await text("[role=alert]"), /numbers/);
   await layout(page, "invalid constant");
   await page.keyboard.press("Backspace");
-  await enter("-1, 0.5");
+  // The next + must commit both constants and open a picker in one tap.
+  await page.keyboard.sendCharacter("-1, 0.5");
   for (const policy of policies.slice(2)) {
     await press(addBoundary);
     await press(".b-boundary .b-pick", policy);

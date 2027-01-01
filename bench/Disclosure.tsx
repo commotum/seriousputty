@@ -53,13 +53,15 @@ export function revealInPane(element: HTMLElement, activePart?: HTMLElement): vo
 type Props = ComponentPropsWithoutRef<"section"> & {open: boolean; layout: string};
 
 function parts(row: HTMLElement) {
-  const scope = row.querySelector<HTMLElement>(":scope > .b-head") ?? row;
-  return Array.from(scope.querySelectorAll<HTMLElement>(
-    ":scope > h1, :scope > h2, :scope > .b-sign, :scope > .b-tags, .b-track > *"));
+  const head = row.querySelector<HTMLElement>(":scope > .b-head");
+  return Array.from((head ?? row).querySelectorAll<HTMLElement>(head
+    ? ":scope > h1, :scope > .b-sign, :scope > .b-tags, .b-track"
+    : ":scope > h2, :scope > .b-sign, .b-track > *"));
 }
 
 function position(node: HTMLElement) {
-  return {left:node.getBoundingClientRect().left, line:node.offsetTop};
+  const {left, right} = node.getBoundingClientRect();
+  return {left, right, line:node.offsetTop};
 }
 
 type Layout = {height: number; right: number; positions: Map<HTMLElement, ReturnType<typeof position>>};
@@ -84,7 +86,19 @@ export class Disclosure extends Component<Props, object, Layout | null> {
     const timing = {duration:550, easing:"cubic-bezier(.16,1,.3,1)"};
     const nodes = parts(row).map(node => ({node, ...position(node)}));
     const slot = nodes.find(({node}) => node.matches(".b-slot"));
+    const sign = nodes.find(({node}) => node.matches(".b-sign"));
     for (const {node, left, line} of nodes) {
+      // Reveal the Space thumbnails behind the moving + as it makes room.
+      if (node.matches(".b-track")) {
+        const shift = first.right - right;
+        const edge = sign && first.positions.get(sign.node)?.right;
+        const inset = Math.max(0, (edge ?? 0) - left - shift);
+        this.slides.push(node.animate([
+          {translate:shift + "px", clipPath:"inset(0 0 0 " + inset + "px)"},
+          {translate:"0px", clipPath:"inset(0)"},
+        ], timing));
+        continue;
+      }
       // The picker takes over the square the user just pressed.
       const old = first.positions.get(node) ??
         (slot && node.matches(".b-picker") ? first.positions.get(slot.node) : undefined);
