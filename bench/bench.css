@@ -149,17 +149,17 @@
   display: grid; place-items: center; font: 400 17px/1 SuisseBPIntl, sans-serif;
 }
 .b-remove:hover { opacity: .6; }
-/* The work filter's single-choice tags, stacked inside a slot. */
+/* Share the widest padded label across all the options in a picker. */
 .b-track .b-picker {
   display: grid; place-items: center; isolation: isolate;
 }
 .b-picks {
-  display: grid; gap: .125rem;
-  width: min(64%, 7rem);
-  grid-auto-rows: min(1.375rem, calc((var(--strip) - 1.75rem) / 5));
+  display: grid; width: max-content; gap: .125rem .875rem;
+  grid-auto-rows: min(1.375rem, calc((var(--strip) - 1.75rem) / var(--rows, 5)));
 }
 .b-picks .b-pick {
   display: grid; place-items: center;
+  padding-inline: .5rem; white-space: nowrap;
   border-radius: .25rem; background: transparent;
   font-size: .625rem; transition: color .18s, background-color .18s;
 }
@@ -168,9 +168,11 @@
 .b-picker .b-pick:focus-visible { outline: 1px solid var(--paper); outline-offset: -1px; }
 .b-picker .b-remove { width: min(18%, 2rem); height: min(18%, 2rem); }
 .b-axes .b-picks {
-  grid-auto-rows: min(1.375rem, calc((var(--strip) - 2rem) / 6));
+  --rows: 4; grid-template-columns: repeat(2, 1fr);
 }
-.b-axes .b-pick:last-child { transform: translateY(.375rem); }
+.b-axes .b-pick { grid-column: 1; }
+.b-axes .b-pick[data-axes=n] { grid-area: 2 / 2; }
+.b-axes .b-pick[data-axes=v] { grid-area: 3 / 2; }
 .b-axes-card svg { width: 66%; margin-bottom: 1em; }
 [data-compact=true] .b-axes-card svg { width: 62%; margin-bottom: 1.25em; }
 .b-dimension { display: grid; place-items: center; }
@@ -266,7 +268,7 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   .b-page { padding-top: 5.5rem; }
   .b-track .b-remove { width: 1.75rem; height: 1.75rem; }
   .b-caption { bottom: .65em; }
-  .b-picks { grid-auto-rows: min(1.625rem, calc((var(--strip) - 1.5rem) / 5)); }
+  .b-picks { grid-auto-rows: min(1.625rem, calc((var(--strip) - 1.5rem) / var(--rows, 5))); }
   .b-bar { padding-inline: .625rem; }
   .b-head { min-height: 4rem; }
   .b-review .b-head h1 { grid-column: 1 / 5; }
@@ -283,10 +285,8 @@ input.b-value { field-sizing: content; caret-color: var(--ink); }
   .bench .b-tag { min-height: 2rem; }
   .b-track .b-remove { width: 2rem; height: 2rem; }
   .b-picker .b-picks {
-    width: min(7rem, 100% - 4rem);
-    grid-auto-rows: clamp(1.625rem, (var(--strip) - .5rem) / 5, 2.125rem);
+    grid-auto-rows: clamp(1.625rem, (var(--strip) - .5rem) / var(--rows, 5), 2.125rem);
   }
-  .b-axes .b-picker .b-picks { grid-auto-rows: min(1.75rem, (var(--strip) - 1.5rem) / 6); }
   .b-picks .b-pick { font-size: .6875rem; }
   /* Keep typing at the page's zoom level on phones. */
   .b-constant input.b-value { font-size: 1rem; line-height: 1.25; }

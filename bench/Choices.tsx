@@ -37,12 +37,22 @@ export function Picker({label, cancel, children}: {
   return <div ref={ref} className="b-picker">
     <ToggleGroup className="b-picks" aria-label={label} onKeyDown={event => {
       if (event.key === "Escape") { cancel(); return; }
-      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      const from = event.target;
+      if (!(from instanceof HTMLButtonElement) || !event.key.startsWith("Arrow")) return;
       event.preventDefault();
       const choices = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".b-pick:enabled")];
-      const index = choices.indexOf(document.activeElement as HTMLButtonElement);
+      // Cross to the closest enabled row, even when the columns differ in height.
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        const across = choices.filter(button => event.key === "ArrowLeft"
+          ? button.offsetLeft < from.offsetLeft : button.offsetLeft > from.offsetLeft);
+        const distance = (button: HTMLButtonElement) => Math.abs(button.offsetTop - from.offsetTop);
+        across.sort((a, b) => distance(a) - distance(b))[0]?.focus();
+        return;
+      }
+      const column = choices.filter(button => button.offsetLeft === from.offsetLeft);
+      const index = column.indexOf(from);
       const step = event.key === "ArrowUp" ? -1 : 1;
-      choices[(index + step + choices.length) % choices.length]?.focus();
+      column[(index + step + column.length) % column.length]?.focus();
     }}>{children}</ToggleGroup>
     <button type="button" aria-label="Cancel" className="b-remove" onClick={cancel}
       onKeyDown={event => { if (event.key === "Escape") cancel(); }}>×</button>

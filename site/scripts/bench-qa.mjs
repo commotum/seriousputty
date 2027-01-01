@@ -118,6 +118,23 @@ async function choose(page, n) {
   await page.click(pick(n));
 }
 
+async function checkPicker(page, field) {
+  const boxes = await page.$$eval(field + " .b-pick", buttons => buttons.map(button => {
+    const label = document.createRange();
+    label.selectNodeContents(button);
+    const style = getComputedStyle(button);
+    return {x:button.offsetLeft, y:button.offsetTop, width:button.offsetWidth,
+      fit:label.getBoundingClientRect().width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)};
+  }));
+  const fit = Math.max(...boxes.map(box => box.fit));
+  assert.ok(boxes.every(box => Math.abs(box.width - fit) < 1), field + " fits the widest padded label");
+  if (field === ".b-axes") {
+    const [a,b,c,d,n,v] = boxes;
+    assert.ok([b,c,d].every(box => box.x === a.x) && a.y < b.y && b.y < c.y && c.y < d.y);
+    assert.ok(n.x === v.x && n.x > a.x + a.width && n.y === b.y && v.y === c.y);
+  }
+}
+
 async function desktop(context, directory) {
   const page = await open(context, 1440, 820);
   assert.deepEqual(await page.$$eval(".b-field", fields => fields.map(f =>
@@ -129,11 +146,15 @@ async function desktop(context, directory) {
   assert.deepEqual(await page.$$eval(".b-axes .b-pick", els => els.map(el => el.textContent)),
     ["T + 0D", "T + 1D", "T + 2D", "T + 3D", "T + ND", "T + V"]);
   await visible(page, ".b-axes .b-pick, .b-axes .b-slot, .b-boundary h2 button");
+  await checkPicker(page, ".b-axes");
   await page.keyboard.press("Enter");
   assert.equal(await count(page), "[ 1 space ]");
   await page.click(add);
   assert.equal(await page.$eval(pick(1), el => el.disabled), true);
-  await page.keyboard.press("ArrowDown");
+  for (const [key, label] of [["ArrowRight","T + ND"], ["ArrowDown","T + V"], ["ArrowLeft","T + 2D"]]) {
+    await page.keyboard.press(key);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), label);
+  }
   await page.keyboard.press("Enter");
   await choose(page, 2);
   await choose(page, 4);
@@ -142,6 +163,7 @@ async function desktop(context, directory) {
   await page.click(".b-boundary h2 button");
   await page.waitForFunction(() => !document.querySelector(".b-boundary").getAnimations().length);
   await page.click('[aria-label="Add boundary"]');
+  await checkPicker(page, ".b-boundary");
   await page.keyboard.press("Enter");
   await page.keyboard.sendCharacter("0, 1, 2");
   await page.keyboard.press("Enter");

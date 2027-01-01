@@ -32,7 +32,7 @@ export function AxesCards({items, change, ...row}: CardRow & {
         replace(values.length);
       }
       if (form?.kind === "picker") return <Picker key={key} label="Choose axes" cancel={cancel}>
-        {options.map(option => <button type="button" key={option} className="b-pick ll-add-tag"
+        {options.map(option => <button type="button" key={option} data-axes={option} className="b-pick ll-add-tag"
           title={describe(option)} aria-pressed={option === (custom ? "n" : item)}
           disabled={option !== "n" && option !== item && items.includes(option)}
           onClick={() => {
