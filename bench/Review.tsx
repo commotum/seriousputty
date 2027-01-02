@@ -10,7 +10,7 @@ export function Review({plan, download}: {plan: Plan; download: () => void}) {
     {!plan.fields.length && <p className="ll-container ll-body-md">Choose axes to review your spaces.</p>}
     {plan.fields.map(({axes, boundaries}) => <div className="b-result ll-container ll-grid" key={axes}>
       <div className="b-spec">
-        <AxisDiagram axes={axes} />
+        <AxisDiagram axes={axes} size="review" />
         <div><span>{axes === "v" ? "Vertices" : "Cartesian"}</span>
           <h2 className="ll-heading-6">{axesLabel(axes)}</h2></div>
       </div>

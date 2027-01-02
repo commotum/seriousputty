@@ -94,7 +94,6 @@
 }
 .b-sign:hover, .b-field h2 button:hover, .b-head h1 button:hover { color: var(--quiet); }
 .b-mini { display: grid; place-items: center; }
-.b-mini svg { width: 75%; }
 .b-field-content {
   min-width: 0; grid-column: 1 / -1;
   --strip: var(--editor);
@@ -207,8 +206,8 @@
 .b-axes .b-pick { grid-column: 1; }
 .b-axes .b-pick[data-axes=n] { grid-area: 2 / 2; }
 .b-axes .b-pick[data-axes=v] { grid-area: 3 / 2; }
-.b-axes-card svg { width: 66%; margin-bottom: 1em; }
-[data-compact=true] .b-axes-card svg { width: 62%; margin-bottom: 1.25em; }
+.b-axes-card svg { margin-bottom: 1em; }
+[data-compact=true] .b-axes-card svg { margin-bottom: 1.25em; }
 .b-dimension { display: grid; place-items: center; }
 .b-dimension label { display: flex; align-items: baseline; gap: .375rem; }
 .b-dimension input {
@@ -220,7 +219,7 @@
 .b-dimension input[aria-invalid=true] { border-bottom-style: dashed; }
 .b-dimension input::selection { background: var(--paper); color: var(--ink); }
 .b-dimension [role=alert] { position: absolute; top: 66%; inset-inline: 5%; text-align: center; overflow-wrap: anywhere; }
-.b-boundary-card svg { width: 89%; margin-bottom: .5em; }
+.b-boundary-card svg { margin-bottom: .5em; }
 .b-constant { gap: .65em; cursor: text; }
 .b-constant .b-value {
   --size: 1.5rem;

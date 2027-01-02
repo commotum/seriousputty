@@ -165,7 +165,7 @@ function SpaceEditor({space, plan, edit, rows, setRows, validate}: {
           {plan.fields.map(({axes}) =>
             <button key={axes} className="b-option b-mini" data-card={axes} onClick={expand}
               aria-label={"Expand Space preview " + axesLabel(axes)}>
-              <AxisDiagram axes={axes} />
+              <AxisDiagram axes={axes} size="mini" />
             </button>)}
         </Gallery>
       </div>}

@@ -71,7 +71,7 @@ export function AxesCards({items, change, ...row}: CardRow & {
       return <div key={key} data-card={label} className="b-option b-axes-card">
         <button type="button" className="b-face" title={describe(item)}
           aria-label={(row.compact ? "Expand " : "Change ") + label} onClick={() => show({kind:"picker"})}>
-          <AxisDiagram axes={item} />
+          <AxisDiagram axes={item} size={row.compact ? "folded" : "card"} />
           <span className="b-caption">{label}</span>
         </button>
         {!row.compact && <Remove label={label} remove={() => save()} />}

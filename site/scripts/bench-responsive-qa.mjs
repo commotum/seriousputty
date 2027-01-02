@@ -118,6 +118,51 @@ async function layout(page, state) {
   assert.deepEqual(problems, [], state);
 }
 
+// The first four selected ranks share their cells and palette at every preview size.
+async function axisArt(page, selector) {
+  const {cells, faces, rank} = await page.$$eval(selector, ([point, row, plane, volume, custom]) => {
+    const fill = el => getComputedStyle(el).fill;
+    const cells = [point, row, plane].map(card => [...card.querySelectorAll("rect")].map(el => {
+      const {x, y, width, height} = el.getBoundingClientRect();
+      return {x, y, width, height, fill:fill(el)};
+    }));
+    const faces = [...volume.querySelectorAll("polygon")].map(fill);
+    const text = custom.querySelector("svg text");
+    return {cells, faces, rank:[text.textContent, getComputedStyle(text).fontWeight]};
+  });
+  assert.deepEqual(rank, ["7D", "700"], selector + " custom rank");
+  const paper = "rgb(249, 244, 235)";
+  assert.deepEqual(cells.map(group => group.length), [1, 5, 9]);
+  const side = cells[0][0].width;
+  assert.ok(side > 0 && cells.flat().every(cell => cell.fill === paper &&
+    Math.abs(cell.width - side) < .05 && Math.abs(cell.height - side) < .05), selector + " equal square cells");
+  const gaps = (group, axis) => {
+    const starts = [...new Set(group.map(cell => cell[axis]))].sort((a, b) => a - b);
+    return starts.slice(1).map((start, i) => start - starts[i] - side);
+  };
+  const spacing = [gaps(cells[1], "x"), gaps(cells[2], "x"), gaps(cells[2], "y")];
+  assert.deepEqual(spacing.map(group => group.length), [4, 2, 2]);
+  const min = Math.min(...spacing.flat());
+  assert.ok(min > 0 && Math.max(...spacing.flat()) - min < .05, selector + " consistent grid gaps");
+  // Seven voxels are visible. The eighth projects directly behind the center one.
+  const voxel = [paper, "rgb(224, 220, 211)", "rgb(198, 194, 186)"];
+  assert.deepEqual(faces.sort(), Array(7).fill(voxel).flat().sort(), selector + " shaded voxel faces");
+}
+
+async function cardGaps(page) {
+  const gaps = await page.evaluate(labels => labels.flatMap(label => {
+    const card = document.querySelector('.b-field [data-card="' + label + '"]');
+    // Only compare interior cells, excluding dashed exterior reads.
+    const cells = [...card.querySelectorAll("rect")].filter(el => getComputedStyle(el).fill !== "none")
+      .map(el => el.getBoundingClientRect());
+    const row = cells.filter(cell => cell.top === cells[0].top).sort((a, b) => a.left - b.left);
+    return row.slice(1).map((cell, i) => ({label, gap:cell.left - row[i].right, width:card.getBoundingClientRect().width}));
+  }), ["T + 1D", "T + 2D", "Wrap", "Symmetric", "Reflect"]);
+  assert.equal(gaps.length, 4 + 2 + 3 * 4);
+  for (const {label, gap, width} of gaps)
+    assert.ok(gap > 0 && Math.abs(gap - width * 3 / 234) < .01, label + " gap scales from 3px at 234px");
+}
+
 // Scroll vertically as a user can, then hit-test the control before sending
 // a real pointer event. A covered button must not pass via a DOM click.
 async function target(page, selector, label) {
@@ -194,10 +239,13 @@ async function exercise(page, touch) {
     }
   }
   assert.deepEqual(await labels(".b-axes .b-caption"), axes);
+  await axisArt(page, ".b-axes-card");
   await press(".b-axes .b-sign");
   await layout(page, "folded axes");
+  await axisArt(page, ".b-axes-card");
   await press(".b-axes .b-face");
   await foldSpace(axes.length, "folded space");
+  await axisArt(page, ".b-mini");
   await press(".b-mini");
   await press(".b-count");
   assert.match(await text(".b-review"), /Add a boundary/);
@@ -223,9 +271,11 @@ async function exercise(page, touch) {
   await count(27);
   await press(".b-tags button", "Boundary");
   await layout(page, "all cards");
+  await cardGaps(page);
   await press(".b-boundary h2 button");
   await press(".b-axes h2 button");
   await layout(page, "both rows folded");
+  await cardGaps(page);
   await foldSpace(axes.length, "folded space from two folded rows");
   await press(".b-mini");
   await press(".b-tags button", "Axes");
@@ -241,6 +291,7 @@ async function exercise(page, touch) {
   await press(review);
   await layout(page, "full review");
   assert.deepEqual(await labels(".b-spec h2"), axes);
+  await axisArt(page, ".b-spec");
   const results = await page.$$eval(".b-policies", rows =>
     rows.map(row => [...row.querySelectorAll("span")].map(el => el.textContent.trim())));
   assert.deepEqual(results, [["No spatial boundary"], policies, policies, policies, policies, policies.slice(0, 2)]);
